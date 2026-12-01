@@ -158,6 +158,12 @@ public function store(Request $request, Course $course)
 
         // Get pricing packages
         $pricingPackages = $course->getPricingPackages($currencyId);
+
+        // Single-package courses only have one option
+        if ($course->isSinglePackage() || empty($pricingPackages[$request->package_type])) {
+            $request->merge(['package_type' => 'basic']);
+        }
+
         $selectedPackage = $pricingPackages[$request->package_type];
         
         // Get detailed pricing information for the database fields
@@ -171,6 +177,7 @@ public function store(Request $request, Course $course)
             $coursePrice = (object) [
                 'course_fee' => $course->course_fee,
                 'registration_fee' => $course->registration_fee,
+                'uniform_fee' => $course->uniform_fee ?? 0,
                 'premium_package_fee' => $course->premium_package_fee,
                 'hostel_fee' => $course->hostel_fee,
                 'discounted_price' => $course->discounted_price ?? 0,
@@ -184,14 +191,16 @@ public function store(Request $request, Course $course)
         
         // Determine course fee based on package type
         $courseFee = $packageType === 'basic' ? $coursePrice->course_fee : $coursePrice->premium_package_fee;
-        $registrationFee = $packageType === 'basic' ? $coursePrice->registration_fee : 0;
+        $registrationFee = $packageType === 'basic'
+            ? ($coursePrice->registration_fee + ($coursePrice->uniform_fee ?? 0))
+            : 0;
         $hostelFee = $includeHostel ? ($pricingPackages['hostel_fee'] ?? 0) : 0;
         
         // Calculate discount amount
         $discountAmount = 0;
-        if ($packageType === 'basic' && ($coursePrice->discounted_price ?? 0) > 0) {
+        if ($packageType === 'basic' && $selectedPackage['has_discount']) {
             $discountAmount = $coursePrice->course_fee - $coursePrice->discounted_price;
-        } elseif ($packageType === 'premium' && ($coursePrice->premium_discounted_price ?? 0) > 0) {
+        } elseif ($packageType === 'premium' && $selectedPackage['has_discount']) {
             $discountAmount = $coursePrice->premium_package_fee - $coursePrice->premium_discounted_price;
         }
         
@@ -313,56 +322,25 @@ public function calculatePricing(Request $request, Course $course)
     $includeHostel = $request->boolean('include_hostel');
     $paymentType = $request->input('payment_type', 'full');
     $currencyId = $request->input('currency_id') ?? session('currency_id') ?? Currency::getDefault()->id;
-    
-    // Get course pricing for the selected currency
-    $coursePrice = $course->coursePrices()
-        ->where('currency_id', $currencyId)
-        ->where('is_active', true)
-        ->first();
 
-    if (!$coursePrice) {
-        // Fall back to NGN if currency not found
-        $ngnCurrency = Currency::where('code', 'NGN')->first();
-        if ($ngnCurrency) {
-            $coursePrice = $course->coursePrices()
-                ->where('currency_id', $ngnCurrency->id)
-                ->where('is_active', true)
-                ->first();
-        }
+    $packages = $course->getPricingPackages($currencyId);
+    $currency = $packages['currency'];
+
+    if (empty($packages[$packageType])) {
+        $packageType = 'basic';
     }
 
-    $currency = Currency::find($currencyId) ?? Currency::getDefault();
+    $basic = $packages['basic'];
+    $premium = $packages['premium'];
 
-    if (!$coursePrice) {
-        // Ultimate fallback to course model values
-        $coursePrice = (object) [
-            'course_fee' => $course->course_fee,
-            'registration_fee' => $course->registration_fee,
-            'premium_package_fee' => $course->premium_package_fee,
-            'hostel_fee' => $course->hostel_fee,
-            'discounted_price' => $course->discounted_price ?? 0,
-            'premium_discounted_price' => 0,
-            'currency' => $currency,
-            'has_discount' => ($course->discounted_price ?? 0) > 0 && ($course->discounted_price ?? 0) < $course->course_fee,
-            'has_premium_discount' => false
-        ];
-    } else {
-        $coursePrice->currency = $currency;
-        $coursePrice->has_discount = ($coursePrice->discounted_price ?? 0) > 0 && $coursePrice->discounted_price < $coursePrice->course_fee;
-        $coursePrice->has_premium_discount = ($coursePrice->premium_discounted_price ?? 0) > 0 && $coursePrice->premium_discounted_price < $coursePrice->premium_package_fee;
-    }
+    $basicCourseFee = $basic['effective_course_fee'];
+    $basicRegistrationFee = $basic['registration_fee'];
+    $basicTotal = $basic['total'];
 
-    // Calculate basic package pricing
-    $basicCourseFee = $coursePrice->has_discount ? $coursePrice->discounted_price : $coursePrice->course_fee;
-    $basicRegistrationFee = $coursePrice->registration_fee;
-    $basicTotal = $basicCourseFee + $basicRegistrationFee;
+    $premiumPackageFee = $premium['package_fee'] ?? 0;
+    $premiumTotal = $premium['total'] ?? 0;
 
-    // Calculate premium package pricing
-    $premiumPackageFee = $coursePrice->premium_package_fee;
-    $premiumTotal = $coursePrice->has_premium_discount ? ($coursePrice->premium_discounted_price ?? $premiumPackageFee) : $premiumPackageFee;
-
-    // Calculate hostel fee
-    $hostelFee = $coursePrice->hostel_fee ?? 0;
+    $hostelFee = $packages['hostel_fee'] ?? 0;
 
     // Get selected package total
     $packageTotal = $packageType === 'premium' ? $premiumTotal : $basicTotal;
@@ -378,12 +356,23 @@ public function calculatePricing(Request $request, Course $course)
         ? $totalAmount - $amountToPay 
         : 0;
 
+    $coursePrice = (object) [
+        'course_fee' => $basic['course_fee'],
+        'discounted_price' => $basic['discounted_price'],
+        'has_discount' => $basic['has_discount'],
+        'premium_discounted_price' => $premium['discounted_price'] ?? 0,
+        'has_premium_discount' => $premium['has_discount'] ?? false,
+    ];
+
     // Prepare detailed breakdown for frontend JavaScript
     $breakdown = [
         // Basic package details
         'basic_course_fee' => $coursePrice->course_fee,
         'basic_discounted_price' => $coursePrice->discounted_price ?? 0,
         'basic_registration_fee' => $basicRegistrationFee,
+        'basic_uniform_fee' => $basic['uniform_fee'],
+        'basic_original_total' => $basic['original_total'],
+        'single_package' => $packages['single'],
         'basic_total' => $basicTotal,
         'basic_has_discount' => $coursePrice->has_discount,
         'basic_effective_course_fee' => $basicCourseFee,

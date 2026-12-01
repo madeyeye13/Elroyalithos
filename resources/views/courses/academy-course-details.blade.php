@@ -169,6 +169,17 @@
   /* Pricing panel */
   .cd-pricing-panel { background: var(--cream); padding: 52px 44px 56px; }
   #pricingContent { margin-top: 0; }
+  .cd-fee-table { width: 100%; border-collapse: collapse; font-family: var(--font-2); font-size: 15px; background: #fff; }
+  .cd-fee-table th { text-align: left; font-weight: 700; color: var(--text-dark); padding: 14px 16px; border-bottom: 2px solid rgba(162,42,114,.2); }
+  .cd-fee-table th:last-child, .cd-fee-table td:last-child { text-align: right; white-space: nowrap; }
+  .cd-fee-table td { padding: 14px 16px; color: var(--text-mid); border-bottom: 1px solid rgba(162,42,114,.1); }
+  .cd-fee-table .cd-fee-total td { font-weight: 700; color: var(--text-dark); text-transform: uppercase; font-size: 14px; border-bottom: none; }
+  .cd-fee-table .cd-fee-total td:last-child { color: var(--brand-purple); font-size: 16px; }
+  .cd-fee-old { display: block; text-decoration: line-through; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+  .cd-fee-subtitle { font-family: var(--font-2); font-size: 15px; font-weight: 700; color: var(--brand-purple); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 10px; }
+  .cd-fee-list { list-style: none; padding: 0; margin: 0; }
+  .cd-fee-list li { font-family: var(--font-2); font-size: 14px; color: var(--text-mid); padding: 6px 0 6px 18px; position: relative; }
+  .cd-fee-list li::before { content: ''; position: absolute; left: 0; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-grad); }
 
   /* ── CTA BLOCK ── */
   .cd-cta {
@@ -314,7 +325,7 @@
             </div>
             <div class="cd-meta-row">
                 <div class="cd-meta-cell">
-                    <div class="cd-meta-num purple">{{ $course->duration_weeks }} Weeks</div>
+                    <div class="cd-meta-num purple">{{ is_numeric($course->duration_weeks) ? $course->duration_weeks . ' Weeks' : $course->duration_weeks }}</div>
                     <div class="cd-meta-lbl">Duration</div>
                 </div>
                 <div class="cd-meta-cell">
@@ -357,12 +368,182 @@
         </div>
 
         {{-- Pricing Panel --}}
+        @php
+            $packages = $course->getPricingPackages();
+            $cur = $packages['currency'];
+            $basic = $packages['basic'];
+            $premium = $packages['premium'];
+        @endphp
         <div class="cd-pricing-panel">
-            <h2 class="cd-panel-title red">Course Packages</h2>
-            <div id="pricingContent" class="space-y-6" style="font-family:var(--font-2);"></div>
+            <h2 class="cd-panel-title red">{{ $packages['single'] ? 'Programme Fees' : 'Course Packages' }}</h2>
+            <div id="pricingContent" class="space-y-6" style="font-family:var(--font-2);">
+
+                @if($packages['single'])
+                    {{-- Single programme fee (Description / Amount table) --}}
+                    <table class="cd-fee-table">
+                        <thead>
+                            <tr><th>Description</th><th>Amount</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Tuition Fee</td>
+                                <td>
+                                    @if($basic['has_discount'])
+                                        <span class="cd-fee-old">{{ $cur->formatPrice($basic['course_fee']) }}</span>
+                                    @endif
+                                    {{ $cur->formatPrice($basic['effective_course_fee']) }}
+                                </td>
+                            </tr>
+                            @if($basic['registration_fee'] > 0)
+                                <tr><td>Registration Fee</td><td>{{ $cur->formatPrice($basic['registration_fee']) }}</td></tr>
+                            @endif
+                            @if($basic['uniform_fee'] > 0)
+                                <tr><td>Uniform Package</td><td>{{ $cur->formatPrice($basic['uniform_fee']) }}</td></tr>
+                            @endif
+                            <tr class="cd-fee-total">
+                                <td>Total Programme Fee</td>
+                                <td>
+                                    @if($basic['has_discount'])
+                                        <span class="cd-fee-old">{{ $cur->formatPrice($basic['original_total']) }}</span>
+                                    @endif
+                                    {{ $cur->formatPrice($basic['total']) }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    @if(!empty($basic['includes']))
+                        <div>
+                            <h3 class="cd-fee-subtitle">Uniform Package Includes</h3>
+                            <ul class="cd-fee-list">
+                                @foreach($basic['includes'] as $item)
+                                    <li>{{ $item }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                @else
+                    {{-- Basic Package --}}
+                    <div class="border border-gray-200 rounded-lg p-6 bg-gray-50">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-playfair text-xl font-bold brand-purple">{{ $basic['name'] }}</h3>
+                            <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">Popular</span>
+                        </div>
+                        <div class="space-y-3 mb-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Course Fee</span>
+                                @if($basic['has_discount'])
+                                    <div class="text-right">
+                                        <span class="line-through text-gray-400 text-sm">{{ $cur->formatPrice($basic['course_fee']) }}</span><br>
+                                        <span class="font-semibold text-green-600">{{ $cur->formatPrice($basic['effective_course_fee']) }}</span>
+                                    </div>
+                                @else
+                                    <span class="font-semibold">{{ $cur->formatPrice($basic['course_fee']) }}</span>
+                                @endif
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Registration Package</span>
+                                <span class="font-semibold">{{ $cur->formatPrice($basic['registration_fee']) }}</span>
+                            </div>
+                            @if($basic['uniform_fee'] > 0)
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Uniform Package</span>
+                                    <span class="font-semibold">{{ $cur->formatPrice($basic['uniform_fee']) }}</span>
+                                </div>
+                            @endif
+                            <hr class="border-gray-200">
+                            <div class="flex justify-between items-center text-lg font-bold">
+                                <span>Total</span>
+                                <span class="brand-purple">{{ $cur->formatPrice($basic['total']) }}</span>
+                            </div>
+                        </div>
+                        <div class="space-y-2 mb-4">
+                            <h4 class="font-semibold text-gray-800">Includes:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                @foreach($basic['includes'] as $item)<li>• {{ $item }}</li>@endforeach
+                            </ul>
+                        </div>
+                        @if(!empty($basic['excludes']))
+                            <div class="space-y-2">
+                                <h4 class="font-semibold text-gray-800">Additional Costs:</h4>
+                                <ul class="text-sm text-gray-600 space-y-1">
+                                    @foreach($basic['excludes'] as $item)<li>• {{ $item }}</li>@endforeach
+                                </ul>
+                                @if($basic['note'])<p class="text-xs text-gray-500 italic">{{ $basic['note'] }}</p>@endif
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- Premium Package --}}
+                    @if($premium)
+                    <div class="border-2 border-purple-300 rounded-lg p-6 bg-gradient-to-br from-purple-50 to-white relative">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                            <span class="bg-gradient-brand text-white text-xs font-bold px-4 py-1 rounded-full">BEST VALUE</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-4 mt-2">
+                            <h3 class="font-playfair text-xl font-bold brand-purple">{{ $premium['name'] }}</h3>
+                            <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded">All-Inclusive</span>
+                        </div>
+                        <div class="space-y-3 mb-4">
+                            @if($premium['has_discount'])
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Package Fee</span>
+                                    <div class="text-right">
+                                        <span class="line-through text-gray-400 text-sm">{{ $cur->formatPrice($premium['package_fee']) }}</span><br>
+                                        <span class="font-semibold text-green-600">{{ $cur->formatPrice($premium['total']) }}</span>
+                                    </div>
+                                </div>
+                                <div class="bg-green-50 border border-green-200 p-2 rounded">
+                                    <p class="text-sm text-green-700 font-medium">💰 You Save {{ $cur->formatPrice($premium['package_fee'] - $premium['total']) }} with this package!</p>
+                                </div>
+                            @else
+                                <div class="flex justify-between items-center text-lg font-bold">
+                                    <span>Package Fee</span>
+                                    <span class="brand-purple">{{ $cur->formatPrice($premium['total']) }}</span>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="space-y-2 mb-4">
+                            <h4 class="font-semibold text-gray-800">Everything Included:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                @foreach($premium['includes'] as $item)<li>• {{ $item }}</li>@endforeach
+                            </ul>
+                        </div>
+                        <div class="space-y-2">
+                            <h4 class="font-semibold text-gray-800">Optional Add-on:</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                @foreach($premium['excludes'] as $item)<li>• {{ $item }}</li>@endforeach
+                            </ul>
+                            @if($premium['note'])<p class="text-xs text-gray-500 italic">{{ $premium['note'] }}</p>@endif
+                        </div>
+                    </div>
+                    @endif
+                @endif
+
+                @if($course->has_hostel_option && $packages['hostel_fee'] > 0)
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+                        <h3 class="font-playfair text-lg font-bold text-yellow-800 mb-3">Hostel Accommodation</h3>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-yellow-700">Accommodation Fee</span>
+                            <span class="font-bold text-lg text-yellow-800">{{ $cur->formatPrice($packages['hostel_fee']) }}</span>
+                        </div>
+                        <p class="text-sm text-yellow-700">Optional hostel accommodation is available. Add it during checkout if needed.</p>
+                    </div>
+                @endif
+
+                <div class="bg-gray-100 border border-gray-200 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-800 mb-2">Payment Options</h4>
+                    <p class="text-sm text-gray-600 mb-2">• Pay in full, or 70% upfront and the balance before completion</p>
+                    <p class="text-xs text-gray-500 italic">Payment details and options will be available at checkout</p>
+                </div>
+            </div>
             <div style="margin-top:20px;padding:16px 18px;background:rgba(162,42,114,.05);border:1px solid rgba(162,42,114,.15);">
                 <p style="font-family:var(--font-2);font-size:13px;color:var(--text-mid);">
-                    <strong style="color:var(--brand-purple);">Tip:</strong> Choose your preferred package at checkout. Both packages include expert training and career support.
+                    @if($packages['single'])
+                        <strong style="color:var(--brand-purple);">Note:</strong> Practical training materials are provided by the Institute.
+                    @else
+                        <strong style="color:var(--brand-purple);">Tip:</strong> Choose your preferred package at checkout. Both packages include expert training and career support.
+                    @endif
                 </p>
             </div>
         </div>
@@ -376,7 +557,7 @@
             Join hundreds of successful chefs who have elevated their skills with our comprehensive culinary program. Start your journey towards becoming a professional chef today.
         </p>
         <a href="{{ route('academy.course.checkout', $course->slug) }}" class="cd-cta-btn">
-            Choose Your Package &amp; Apply Now
+            {{ $packages['single'] ? 'Apply Now' : 'Choose Your Package & Apply Now' }}
         </a>
     </div>
 
@@ -402,8 +583,9 @@
                     <div class="cd-related-card-title">{{ $relatedCourse->title }}</div>
                     <div class="cd-related-card-desc">{{ $relatedCourse->short_description ?: Str::limit($relatedCourse->description, 80) }}</div>
                     <div class="cd-related-meta">
-                        <span>{{ $relatedCourse->duration_weeks }} Weeks</span>
-                        <span class="cd-related-price" id="related-course-price-{{ $relatedCourse->id }}"></span>
+                        <span>{{ is_numeric($relatedCourse->duration_weeks) ? $relatedCourse->duration_weeks . ' Weeks' : $relatedCourse->duration_weeks }}</span>
+                        @php $relatedPackages = $relatedCourse->getPricingPackages(); @endphp
+                        <span class="cd-related-price">{{ $relatedPackages['currency']->formatPrice($relatedPackages['basic']['total']) }}</span>
                     </div>
                     <a href="{{ route('academy.course.details', $relatedCourse->slug) }}" class="cd-related-link">
                         View Details
@@ -419,153 +601,21 @@
 
 {{-- All original JS untouched --}}
 <script>
-    const courseId = {{ $course->id }};
-    let currentCurrency = {{ session('currency_id') ?? App\Models\Currency::getDefault()->id }};
-
-    document.addEventListener('DOMContentLoaded', function() {
-        loadPricingData(currentCurrency);
-        updateRelatedCoursesPricing(currentCurrency);
-    });
-
     async function switchCurrency() {
         const selector = document.getElementById('currencySelector');
-        const newCurrencyId = selector.value;
         try {
-            const response = await fetch('/api/set-currency', {
+            const response = await fetch('{{ route("currency.switch") }}', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') },
-                body: JSON.stringify({ currency_id: newCurrencyId })
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({ currency_id: selector.value })
             });
-            if (response.ok) {
-                currentCurrency = newCurrencyId;
-                loadPricingData(newCurrencyId);
-                updateRelatedCoursesPricing(newCurrencyId);
-            }
-        } catch (error) { console.error('Error switching currency:', error); }
-    }
-
-    async function loadPricingData(currencyId) {
-        try {
-            const response = await fetch(`/api/courses/${courseId}/pricing?currency_id=${currencyId}`);
             const data = await response.json();
-            if (data.success) { updatePricingDisplay(data.packages); }
-        } catch (error) { console.error('Error loading pricing data:', error); }
-    }
-
-    function updatePricingDisplay(packages) {
-        const pricingContent = document.getElementById('pricingContent');
-        const currencySymbol = packages.currency_symbol;
-        let html = '';
-        const basic = packages.basic;
-        html += `
-            <div class="border border-gray-200 rounded-lg p-6 bg-gray-50">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-playfair text-xl font-bold brand-purple">${basic.name}</h3>
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">Popular</span>
-                </div>
-                <div class="space-y-3 mb-4">
-                    ${basic.has_discount ? `
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600">Course Fee</span>
-                            <div class="text-right">
-                                <span class="line-through text-gray-400 text-sm">${currencySymbol}${basic.course_fee.toLocaleString()}</span><br>
-                                <span class="font-semibold text-green-600">${currencySymbol}${basic.effective_course_fee.toLocaleString()}</span>
-                            </div>
-                        </div>` : `
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600">Course Fee</span>
-                            <span class="font-semibold">${currencySymbol}${basic.course_fee.toLocaleString()}</span>
-                        </div>`}
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-600">Registration Package</span>
-                        <span class="font-semibold">${currencySymbol}${basic.registration_fee.toLocaleString()}</span>
-                    </div>
-                    <hr class="border-gray-200">
-                    <div class="flex justify-between items-center text-lg font-bold">
-                        <span>Total</span>
-                        <span class="brand-purple">${currencySymbol}${basic.total.toLocaleString()}</span>
-                    </div>
-                </div>
-                <div class="space-y-2 mb-4">
-                    <h4 class="font-semibold text-gray-800">Includes:</h4>
-                    <ul class="text-sm text-gray-600 space-y-1">${basic.includes.map(item => `<li>• ${item}</li>`).join('')}</ul>
-                </div>
-                <div class="space-y-2">
-                    <h4 class="font-semibold text-gray-800">Additional Costs:</h4>
-                    <ul class="text-sm text-gray-600 space-y-1">${basic.excludes.map(item => `<li>• ${item}</li>`).join('')}</ul>
-                    <p class="text-xs text-gray-500 italic">${basic.note}</p>
-                </div>
-            </div>`;
-        const premium = packages.premium;
-        html += `
-            <div class="border-2 border-purple-300 rounded-lg p-6 bg-gradient-to-br from-purple-50 to-white relative">
-                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                    <span class="bg-gradient-brand text-white text-xs font-bold px-4 py-1 rounded-full">BEST VALUE</span>
-                </div>
-                <div class="flex items-center justify-between mb-4 mt-2">
-                    <h3 class="font-playfair text-xl font-bold brand-purple">${premium.name}</h3>
-                    <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded">All-Inclusive</span>
-                </div>
-                <div class="space-y-3 mb-4">
-                    ${premium.has_discount ? `
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-600">Package Fee</span>
-                            <div class="text-right">
-                                <span class="line-through text-gray-400 text-sm">${currencySymbol}${premium.package_fee.toLocaleString()}</span><br>
-                                <span class="font-semibold text-green-600">${currencySymbol}${premium.total.toLocaleString()}</span>
-                            </div>
-                        </div>
-                        <div class="bg-green-50 border border-green-200 p-2 rounded">
-                            <p class="text-sm text-green-700 font-medium">💰 You Save ${currencySymbol}${(premium.package_fee - premium.total).toLocaleString()} with this package!</p>
-                        </div>` : `
-                        <div class="flex justify-between items-center text-lg font-bold">
-                            <span>Package Fee</span>
-                            <span class="brand-purple">${currencySymbol}${premium.total.toLocaleString()}</span>
-                        </div>`}
-                </div>
-                <div class="space-y-2 mb-4">
-                    <h4 class="font-semibold text-gray-800">Everything Included:</h4>
-                    <ul class="text-sm text-gray-600 space-y-1">${premium.includes.map(item => `<li>• ${item}</li>`).join('')}</ul>
-                </div>
-                <div class="space-y-2">
-                    <h4 class="font-semibold text-gray-800">Optional Add-on:</h4>
-                    <ul class="text-sm text-gray-600 space-y-1">${premium.excludes.map(item => `<li>• ${item}</li>`).join('')}</ul>
-                    <p class="text-xs text-gray-500 italic">${premium.note}</p>
-                </div>
-            </div>`;
-        if (packages.hostel_fee > 0) {
-            html += `
-                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-                    <h3 class="font-playfair text-lg font-bold text-yellow-800 mb-3">Hostel Accommodation</h3>
-                    <div class="flex justify-between items-center mb-3">
-                        <span class="text-yellow-700">Accommodation Fee</span>
-                        <span class="font-bold text-lg text-yellow-800">${currencySymbol}${packages.hostel_fee.toLocaleString()}</span>
-                    </div>
-                    <p class="text-sm text-yellow-700">Optional hostel accommodation available for both packages. Add this during checkout if needed.</p>
-                </div>`; }
-        html += `
-            <div class="bg-gray-100 border border-gray-200 rounded-lg p-4">
-                <h4 class="font-semibold text-gray-800 mb-2">Payment Options</h4>
-                <p class="text-sm text-gray-600 mb-2">• Pay 70% upfront, balance later<br>• Full payment discount available<br>• Flexible payment plans</p>
-                <p class="text-xs text-gray-500 italic">Payment details and options will be available at checkout</p>
-            </div>`;
-        pricingContent.innerHTML = html;
-    }
-
-    async function updateRelatedCoursesPricing(currencyId) {
-        const relatedCourseElements = document.querySelectorAll('[id^="related-course-price-"]');
-        for (const element of relatedCourseElements) {
-            const courseId = element.id.replace('related-course-price-', '');
-            try {
-                const response = await fetch(`/api/courses/${courseId}/pricing?currency_id=${currencyId}`);
-                const data = await response.json();
-                if (data.success) {
-                    const basicPrice = data.packages.basic.total;
-                    const currencySymbol = data.packages.currency_symbol;
-                    element.textContent = `${currencySymbol}${basicPrice.toLocaleString()}`;
-                }
-            } catch (error) { console.error(`Error updating price for course ${courseId}:`, error); }
-        }
+            if (data.success) { window.location.reload(); }
+        } catch (error) { console.error('Error switching currency:', error); }
     }
 
     const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };

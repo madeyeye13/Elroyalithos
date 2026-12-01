@@ -276,6 +276,12 @@
     .co-currency-box { width: 100%; flex-wrap: wrap; }
     .co-currency-box select { width: 100%; }
   }
+  /* ── Single-package fee table ── */
+  .co-fee-table { width:100%; border-collapse:collapse; margin:6px 0 12px; font-family:var(--font-2); font-size:13px; }
+  .co-fee-table td { padding:9px 0; border-bottom:1px solid rgba(162,42,114,.12); color:var(--text-mid); }
+  .co-fee-table td:last-child { text-align:right; white-space:nowrap; color:var(--text-dark); }
+  .co-fee-table .co-fee-total td { font-weight:700; color:var(--text-dark); border-bottom:none; padding-top:12px; }
+  .co-fee-table .co-fee-total td:last-child { color:var(--brand-purple); }
 </style>
 
 
@@ -327,7 +333,7 @@
 
             <div class="co-detail-row">
                 <span class="co-detail-label">Duration</span>
-                <span class="co-detail-val purple">{{ $course->duration_weeks }} Weeks</span>
+                <span class="co-detail-val purple">{{ is_numeric($course->duration_weeks) ? $course->duration_weeks . ' Weeks' : $course->duration_weeks }}</span>
             </div>
             <div class="co-detail-row">
                 <span class="co-detail-label">Certificate</span>
@@ -335,7 +341,7 @@
             </div>
 
             {{-- Package Selection --}}
-            <div class="co-pkg-heading">Select Package</div>
+            <div class="co-pkg-heading">{{ $pricingPackages['single'] ? 'Programme Fees' : 'Select Package' }}</div>
             <div id="packageSelection">
 
                 {{-- Basic Package --}}
@@ -343,12 +349,12 @@
                     <input type="radio" name="package_type" value="basic" checked onchange="updatePackageSelection()">
                     <div style="flex:1;">
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px;">
-                            <span class="co-pkg-label" style="font-weight:600;">Basic Package</span>
+                            <span class="co-pkg-label" style="font-weight:600;">{{ $pricingPackages['basic']['name'] }}</span>
                             <div class="co-pkg-price" id="basicPackagePrice">
                                 @php
                                     $basicPricing = $pricingPackages['basic'];
                                     $hasBasicDiscount = isset($basicPricing['has_discount']) && $basicPricing['has_discount'];
-                                    $originalBasicTotal = ($basicPricing['course_fee'] ?? 0) + ($basicPricing['registration_fee'] ?? 0);
+                                    $originalBasicTotal = $basicPricing['original_total'] ?? (($basicPricing['course_fee'] ?? 0) + ($basicPricing['registration_fee'] ?? 0));
                                     $discountedBasicTotal = $basicPricing['total'];
                                     if ($hasBasicDiscount && $originalBasicTotal < $discountedBasicTotal) {
                                         [$originalBasicTotal, $discountedBasicTotal] = [$discountedBasicTotal, $originalBasicTotal];
@@ -365,13 +371,37 @@
                         @if($hasBasicDiscount)
                             <span style="background:rgba(34,197,94,.1);color:#15803d;font-size:11px;font-weight:600;letter-spacing:.08em;padding:3px 10px;text-transform:uppercase;display:inline-block;margin-bottom:8px;">Discounted</span>
                         @endif
+                        @if($pricingPackages['single'])
+                            <table class="co-fee-table" id="singleFeeTable">
+                                <tbody>
+                                    <tr>
+                                        <td>Tuition Fee</td>
+                                        <td id="feeTuition">
+                                            @if($basicPricing['has_discount'])
+                                                <span style="text-decoration:line-through;color:var(--text-muted);font-size:11px;margin-right:6px;">{{ $currentCurrency->formatPrice($basicPricing['course_fee']) }}</span>
+                                            @endif
+                                            {{ $currentCurrency->formatPrice($basicPricing['effective_course_fee']) }}
+                                        </td>
+                                    </tr>
+                                    @if($basicPricing['registration_fee'] > 0)
+                                    <tr><td>Registration Fee</td><td id="feeRegistration">{{ $currentCurrency->formatPrice($basicPricing['registration_fee']) }}</td></tr>
+                                    @endif
+                                    @if($basicPricing['uniform_fee'] > 0)
+                                    <tr><td>Uniform Package</td><td id="feeUniform">{{ $currentCurrency->formatPrice($basicPricing['uniform_fee']) }}</td></tr>
+                                    @endif
+                                    <tr class="co-fee-total"><td>Total Programme Fee</td><td id="feeTotal">{{ $currentCurrency->formatPrice($basicPricing['total']) }}</td></tr>
+                                </tbody>
+                            </table>
+                        @endif
                         <div style="font-family:var(--font-2);font-size:12px;color:var(--text-muted);margin-top:4px;">
-                            <strong style="color:var(--text-dark);">Includes:</strong>
+                            @if(!empty($pricingPackages['basic']['includes']))
+                            <strong style="color:var(--text-dark);">{{ $pricingPackages['single'] ? 'Uniform Package Includes:' : 'Includes:' }}</strong>
                             <ul style="margin:4px 0 0 12px;">
                                 @foreach($pricingPackages['basic']['includes'] as $item)
                                     <li>• {{ $item }}</li>
                                 @endforeach
                             </ul>
+                            @endif
                             @if(!empty($pricingPackages['basic']['excludes']))
                                 <strong style="color:var(--text-dark);display:block;margin-top:6px;">Additional Costs:</strong>
                                 <ul style="margin:4px 0 0 12px;color:var(--brand-red);">
@@ -390,6 +420,7 @@
                 </label>
 
                 {{-- Premium Package --}}
+                @if(!empty($pricingPackages['premium']))
                 <label class="co-pkg-option package-option" data-package="premium">
                     <input type="radio" name="package_type" value="premium" onchange="updatePackageSelection()">
                     <div style="flex:1;">
@@ -442,6 +473,7 @@
                         @endif
                     </div>
                 </label>
+                @endif
             </div>
 
             {{-- Hostel Option --}}
@@ -720,12 +752,17 @@
                 pricingPackages.basic.course_fee = parseFloat(data.breakdown.basic_course_fee) || pricingPackages.basic.course_fee;
                 pricingPackages.basic.registration_fee = parseFloat(data.breakdown.basic_registration_fee) || pricingPackages.basic.registration_fee;
                 pricingPackages.basic.total = parseFloat(data.breakdown.basic_total) || pricingPackages.basic.total;
+                pricingPackages.basic.uniform_fee = parseFloat(data.breakdown.basic_uniform_fee) || 0;
+                pricingPackages.basic.original_total = parseFloat(data.breakdown.basic_original_total) || pricingPackages.basic.total;
+                pricingPackages.basic.effective_course_fee = parseFloat(data.breakdown.basic_effective_course_fee) || pricingPackages.basic.course_fee;
                 pricingPackages.basic.discounted_price = parseFloat(data.breakdown.basic_discounted_price) || 0;
                 pricingPackages.basic.has_discount = data.breakdown.basic_has_discount || false;
-                pricingPackages.premium.package_fee = parseFloat(data.breakdown.premium_package_fee) || pricingPackages.premium.package_fee;
-                pricingPackages.premium.total = parseFloat(data.breakdown.premium_total) || pricingPackages.premium.total;
-                pricingPackages.premium.discounted_price = parseFloat(data.breakdown.premium_discounted_price) || 0;
-                pricingPackages.premium.has_discount = data.breakdown.premium_has_discount || false;
+                if (pricingPackages.premium) {
+                    pricingPackages.premium.package_fee = parseFloat(data.breakdown.premium_package_fee) || pricingPackages.premium.package_fee;
+                    pricingPackages.premium.total = parseFloat(data.breakdown.premium_total) || pricingPackages.premium.total;
+                    pricingPackages.premium.discounted_price = parseFloat(data.breakdown.premium_discounted_price) || 0;
+                    pricingPackages.premium.has_discount = data.breakdown.premium_has_discount || false;
+                }
                 pricingPackages.hostel_fee = parseFloat(data.breakdown.hostel_fee) || pricingPackages.hostel_fee;
                 pricingPackages.currency = { code: data.currency_code, symbol: data.currency_symbol, name: data.currency_name };
             }
@@ -758,12 +795,27 @@
         if (basicPackagePrice) {
             const basicData = pricingPackages.basic;
             if (basicData.has_discount && parseFloat(basicData.discounted_price) > 0) {
-                const basicOriginal = parseFloat(basicData.course_fee) + parseFloat(basicData.registration_fee || 0);
+                const basicOriginal = parseFloat(basicData.original_total) || (parseFloat(basicData.course_fee) + parseFloat(basicData.registration_fee || 0) + parseFloat(basicData.uniform_fee || 0));
                 const basicDiscounted = parseFloat(basicData.total) || 0;
                 const s = basicOriginal > basicDiscounted ? basicOriginal : basicDiscounted;
                 const p = basicOriginal > basicDiscounted ? basicDiscounted : basicOriginal;
                 basicPackagePrice.innerHTML = `<span style="text-decoration:line-through;color:var(--text-muted);font-size:12px;display:block;">${formatPrice(s)}</span><span style="color:green;font-weight:700;">${formatPrice(p)}</span>`;
             } else { basicPackagePrice.innerHTML = `<span style="color:var(--brand-purple);font-weight:700;">${formatPrice(parseFloat(basicData.total)||0)}</span>`; }
+        }
+
+        // Single-package fee table
+        if (pricingPackages.single) {
+            const b = pricingPackages.basic;
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = formatPrice(val); };
+            const tuitionEl = document.getElementById('feeTuition');
+            if (tuitionEl) {
+                tuitionEl.innerHTML = (b.has_discount
+                    ? `<span style="text-decoration:line-through;color:var(--text-muted);font-size:11px;margin-right:6px;">${formatPrice(b.course_fee)}</span>`
+                    : '') + formatPrice(b.effective_course_fee);
+            }
+            setText('feeRegistration', b.registration_fee);
+            setText('feeUniform', b.uniform_fee);
+            setText('feeTotal', b.total);
         }
 
         const premiumPackagePrice = document.getElementById('premiumPackagePrice');

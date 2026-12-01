@@ -86,8 +86,17 @@ class CourseRegistration extends Model
     }
 
     // Package-aware accessors
+    protected function isSinglePackageCourse(): bool
+    {
+        return $this->course && $this->course->isSinglePackage();
+    }
+
     public function getPackageDisplayNameAttribute()
     {
+        if ($this->isSinglePackageCourse()) {
+            return $this->course->package_name ?: 'Programme Fee';
+        }
+
         $packages = [
             'basic' => 'Basic Package',
             'premium' => 'Premium All-Inclusive Package'
@@ -98,6 +107,10 @@ class CourseRegistration extends Model
 
     public function getPackageInclusionsAttribute()
     {
+        if ($this->isSinglePackageCourse()) {
+            return array_values(array_filter($this->course->package_includes ?? []));
+        }
+
         if ($this->package_type === 'premium') {
             return [
                 'Course tuition',
@@ -121,6 +134,10 @@ class CourseRegistration extends Model
 
     public function getPackageExclusionsAttribute()
     {
+        if ($this->isSinglePackageCourse()) {
+            return [];
+        }
+
         if ($this->package_type === 'premium') {
             return ['Hostel accommodation'];
         }
@@ -135,6 +152,10 @@ class CourseRegistration extends Model
 
     public function getPackageNoteAttribute()
     {
+        if ($this->isSinglePackageCourse()) {
+            return null;
+        }
+
         if ($this->package_type === 'premium') {
             return 'Everything included except hostel accommodation';
         }
@@ -244,7 +265,7 @@ class CourseRegistration extends Model
         
         // Get pricing packages from the course
         $pricingPackages = $this->course->getPricingPackages($currencyId ?: $this->currency_id);
-        $selectedPackage = $pricingPackages[$this->package_type ?? 'basic'];
+        $selectedPackage = $pricingPackages[$this->package_type ?? 'basic'] ?? $pricingPackages['basic'];
         
         $totalAmount = $selectedPackage['total'];
         

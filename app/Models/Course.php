@@ -22,8 +22,13 @@ class Course extends Model
         'outline',
         'duration_weeks',
         // Basic package pricing (course fee + registration fee)
-        'course_fee', 
+        'course_fee',
         'registration_fee',
+        'uniform_fee',
+        // Package mode: 'both' (Basic + Premium) or 'single' (one programme fee)
+        'package_mode',
+        'package_name',
+        'package_includes',
         // Premium package pricing (all-inclusive except hostel)
         'premium_package_fee',
         'premium_discounted_price',
@@ -51,6 +56,8 @@ class Course extends Model
         'optimized_images' => 'array',
         'course_fee' => 'decimal:2',
         'registration_fee' => 'decimal:2',
+        'uniform_fee' => 'decimal:2',
+        'package_includes' => 'array',
         'premium_package_fee' => 'decimal:2',
         'premium_discounted_price' => 'decimal:2', // NEW
         'premium_hostel_fee' => 'decimal:2', // NEW
@@ -73,110 +80,136 @@ class Course extends Model
         return $this->hasMany(CoursePrice::class);
     }
 
+    /**
+     * Whether this course is sold as one programme fee (no Basic/Premium choice).
+     */
+    public function isSinglePackage(): bool
+    {
+        return ($this->package_mode ?? 'both') === 'single';
+    }
+
     // Get pricing packages for current currency
     public function getPricingPackages($currencyId = null)
-{
-    if (!$currencyId) {
-        $currencyId = session('currency_id') ?? Currency::getDefault()->id;
-    }
+    {
+        if (!$currencyId) {
+            $currencyId = session('currency_id') ?? Currency::getDefault()->id;
+        }
 
-    $coursePrice = $this->coursePrices()
-        ->where('currency_id', $currencyId)
-        ->where('is_active', true)
-        ->first();
+        $coursePrice = $this->coursePrices()
+            ->where('currency_id', $currencyId)
+            ->where('is_active', true)
+            ->first();
 
-    $currency = Currency::find($currencyId) ?? Currency::getDefault();
+        $currency = Currency::find($currencyId) ?? Currency::getDefault();
 
-    // If no specific currency pricing found, fall back to course model values
-    if (!$coursePrice) {
-        $coursePrice = (object) [
-            'course_fee' => $this->course_fee,
-            'registration_fee' => $this->registration_fee,
-            'premium_package_fee' => $this->premium_package_fee,
-            'hostel_fee' => $this->hostel_fee,
-            'discounted_price' => $this->discounted_price ?? 0,
-            // FIX: Use the Course model's premium_discounted_price field
-            'premium_discounted_price' => $this->premium_discounted_price ?? 0,
-            'has_discount' => ($this->discounted_price ?? 0) > 0 && ($this->discounted_price ?? 0) < $this->course_fee,
-            // FIX: Check if Course model has premium discount
-            'has_premium_discount' => ($this->premium_discounted_price ?? 0) > 0 && ($this->premium_discounted_price ?? 0) < $this->premium_package_fee
+        // If no specific currency pricing found, fall back to the NGN values on the course
+        // (and show them in the default currency so the symbol matches the amounts)
+        if (!$coursePrice) {
+            $currency = Currency::getDefault();
+            $coursePrice = (object) [
+                'course_fee' => $this->course_fee,
+                'registration_fee' => $this->registration_fee,
+                'uniform_fee' => $this->uniform_fee ?? 0,
+                'premium_package_fee' => $this->premium_package_fee,
+                'hostel_fee' => $this->hostel_fee,
+                'discounted_price' => $this->discounted_price ?? 0,
+                'premium_discounted_price' => $this->premium_discounted_price ?? 0,
+            ];
+        }
+
+        $courseFee = (float) ($coursePrice->course_fee ?? 0);
+        $discountedPrice = (float) ($coursePrice->discounted_price ?? 0);
+        $registrationFee = (float) ($coursePrice->registration_fee ?? 0);
+        $uniformFee = (float) ($coursePrice->uniform_fee ?? 0);
+        $premiumFee = (float) ($coursePrice->premium_package_fee ?? 0);
+        $premiumDiscounted = (float) ($coursePrice->premium_discounted_price ?? 0);
+
+        $hasDiscount = $discountedPrice > 0 && $discountedPrice < $courseFee;
+        $hasPremiumDiscount = $premiumDiscounted > 0 && $premiumDiscounted < $premiumFee;
+
+        // Basic / single package: course fee (or discounted fee) + registration fee + uniform fee
+        $effectiveCourseFee = $hasDiscount ? $discountedPrice : $courseFee;
+        $basicTotal = $effectiveCourseFee + $registrationFee + $uniformFee;
+        $basicOriginalTotal = $courseFee + $registrationFee + $uniformFee;
+
+        $single = $this->isSinglePackage();
+
+        $basicPackage = [
+            'type' => 'basic',
+            'name' => $single ? ($this->package_name ?: 'Programme Fee') : 'Basic Package',
+            'course_fee' => $courseFee,
+            'discounted_price' => $discountedPrice,
+            'effective_course_fee' => $effectiveCourseFee,
+            'registration_fee' => $registrationFee,
+            'uniform_fee' => $uniformFee,
+            'original_total' => $basicOriginalTotal,
+            'total' => $basicTotal,
+            'has_discount' => $hasDiscount,
+            'includes' => $single
+                ? array_values(array_filter($this->package_includes ?? []))
+                : [
+                    'Registration fee',
+                    'Course tuition',
+                    'Uniform',
+                    'Kitchen safety shoes',
+                    'Notebook'
+                ],
+            'excludes' => $single
+                ? []
+                : [
+                    'Ingredients for practicals',
+                    'Certificate',
+                    'Hostel accommodation'
+                ],
+            'note' => $single ? null : 'Certificate and practical ingredients are additional costs',
         ];
-    } else {
-        // Check for discounts in CoursePrice model
-        $coursePrice->has_discount = ($coursePrice->discounted_price ?? 0) > 0 && $coursePrice->discounted_price < $coursePrice->course_fee;
-        $coursePrice->has_premium_discount = ($coursePrice->premium_discounted_price ?? 0) > 0 && $coursePrice->premium_discounted_price < $coursePrice->premium_package_fee;
+
+        // Premium Package: All-inclusive except hostel (with discount support)
+        $effectivePremiumFee = $hasPremiumDiscount ? $premiumDiscounted : $premiumFee;
+
+        $premiumPackage = $single ? null : [
+            'type' => 'premium',
+            'name' => 'Premium All-Inclusive Package',
+            'package_fee' => $premiumFee,
+            'discounted_price' => $premiumDiscounted,
+            'total' => $effectivePremiumFee,
+            'has_discount' => $hasPremiumDiscount,
+            'includes' => [
+                'Course tuition',
+                'Registration fee',
+                'Uniform',
+                'Kitchen safety shoes',
+                'Notebook',
+                'Ingredients for practicals',
+                'Certificate'
+            ],
+            'excludes' => [
+                'Hostel accommodation'
+            ],
+            'note' => 'Everything included except hostel'
+        ];
+
+        $hostelFee = (float) ($coursePrice->hostel_fee ?? 0);
+
+        return [
+            'single' => $single,
+            'basic' => $basicPackage,
+            'premium' => $premiumPackage,
+            'hostel_fee' => $hostelFee,
+            'currency' => $currency,
+            'currency_code' => $currency->code,
+            'currency_symbol' => $currency->symbol,
+        ];
     }
-
-    // Basic Package: Course Fee + Registration Fee (with discount support)
-    $effectiveCourseFee = $coursePrice->has_discount ? $coursePrice->discounted_price : $coursePrice->course_fee;
-    $basicTotal = $effectiveCourseFee + $coursePrice->registration_fee;
-    
-    $basicPackage = [
-        'type' => 'basic',
-        'name' => 'Basic Package',
-        'course_fee' => $coursePrice->course_fee,
-        'discounted_price' => $coursePrice->discounted_price ?? 0,
-        'effective_course_fee' => $effectiveCourseFee,
-        'registration_fee' => $coursePrice->registration_fee,
-        'total' => $basicTotal,
-        'has_discount' => $coursePrice->has_discount,
-        'includes' => [
-            'Registration fee',
-            'Course tuition',
-            'Uniform',
-            'Kitchen safety shoes',
-            'Notebook'
-        ],
-        'excludes' => [
-            'Ingredients for practicals',
-            'Certificate',
-            'Hostel accommodation'
-        ],
-        'note' => 'Certificate and practical ingredients are additional costs'
-    ];
-
-    // Premium Package: All-inclusive except hostel (with discount support)
-    $effectivePremiumFee = $coursePrice->has_premium_discount ? ($coursePrice->premium_discounted_price ?? $coursePrice->premium_package_fee) : $coursePrice->premium_package_fee;
-    
-    $premiumPackage = [
-        'type' => 'premium',
-        'name' => 'Premium All-Inclusive Package',
-        'package_fee' => $coursePrice->premium_package_fee,
-        'discounted_price' => $coursePrice->premium_discounted_price ?? 0,
-        'total' => $effectivePremiumFee,
-        'has_discount' => $coursePrice->has_premium_discount,
-        'includes' => [
-            'Course tuition',
-            'Registration fee',
-            'Uniform',
-            'Kitchen safety shoes',
-            'Notebook',
-            'Ingredients for practicals',
-            'Certificate'
-        ],
-        'excludes' => [
-            'Hostel accommodation'
-        ],
-        'note' => 'Everything included except hostel'
-    ];
-
-    // Add hostel option for both packages
-    $hostelFee = $coursePrice->hostel_fee ?? 0;
-    
-    return [
-        'basic' => $basicPackage,
-        'premium' => $premiumPackage,
-        'hostel_fee' => $hostelFee,
-        'currency' => $currency,
-        'currency_code' => $currency->code,
-        'currency_symbol' => $currency->symbol,
-    ];
-}
 
     // Calculate total price for a specific package configuration
     public function calculatePackagePrice($packageType, $includeHostel = false, $upfrontOnly = false, $currencyId = null)
     {
         $packages = $this->getPricingPackages($currencyId);
+
+        if (empty($packages[$packageType])) {
+            $packageType = 'basic';
+        }
         
         $baseTotal = $packages[$packageType]['total'];
         
@@ -204,6 +237,10 @@ class Course extends Model
     public function getPremiumSavings($currencyId = null)
     {
         $packages = $this->getPricingPackages($currencyId);
+
+        if (empty($packages['premium'])) {
+            return ['has_savings' => false];
+        }
         
         // Estimate what basic + extras would cost
         $basicWithExtras = $packages['basic']['total'];
@@ -280,7 +317,9 @@ class Course extends Model
     public function getTotalFeeAttribute()
     {
         $pricing = $this->getPriceForCurrency();
-        return ($pricing->course_fee ?? $this->course_fee) + ($pricing->registration_fee ?? $this->registration_fee);
+        return ($pricing->course_fee ?? $this->course_fee)
+            + ($pricing->registration_fee ?? $this->registration_fee)
+            + ($pricing->uniform_fee ?? $this->uniform_fee ?? 0);
     }
 
     public function getTotalWithHostelAttribute()
@@ -452,13 +491,16 @@ class Course extends Model
                 'price' => $packages['basic']['total'],
                 'priceCurrency' => $currency->code,
             ],
-            [
-                '@type' => 'Offer', 
+        ];
+
+        if (!empty($packages['premium'])) {
+            $offers[] = [
+                '@type' => 'Offer',
                 'name' => $packages['premium']['name'],
                 'price' => $packages['premium']['total'],
                 'priceCurrency' => $currency->code,
-            ]
-        ];
+            ];
+        }
 
         return [
             '@context' => 'https://schema.org',

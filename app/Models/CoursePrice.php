@@ -15,6 +15,7 @@ class CoursePrice extends Model
         'course_fee',
         'discounted_price',
         'registration_fee',
+        'uniform_fee',
         'premium_package_fee',
         'premium_discounted_price',
         'premium_hostel_fee',
@@ -26,6 +27,7 @@ class CoursePrice extends Model
         'course_fee' => 'decimal:2',
         'discounted_price' => 'decimal:2',
         'registration_fee' => 'decimal:2',
+        'uniform_fee' => 'decimal:2',
         'premium_package_fee' => 'decimal:2',
         'premium_discounted_price' => 'decimal:2',
         'premium_hostel_fee' => 'decimal:2',
@@ -57,7 +59,7 @@ class CoursePrice extends Model
 
     public function getTotalFeeAttribute()
     {
-        return $this->effective_price + $this->registration_fee;
+        return $this->effective_price + $this->registration_fee + ($this->uniform_fee ?? 0);
     }
 
     public function getTotalWithHostelAttribute()

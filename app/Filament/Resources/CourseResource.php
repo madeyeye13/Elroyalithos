@@ -162,16 +162,47 @@ class CourseResource extends Resource
                             ->columnSpanFull(),
                     ]),
 
+                Section::make('Package Setup')
+                    ->description('Choose whether this course is sold as Basic + Premium packages, or as one programme fee.')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                Select::make('package_mode')
+                                    ->label('Package Type')
+                                    ->options([
+                                        'both' => 'Basic + Premium packages',
+                                        'single' => 'Single programme fee (one package)',
+                                    ])
+                                    ->default('both')
+                                    ->required()
+                                    ->live(),
+
+                                TextInput::make('package_name')
+                                    ->label('Package Name')
+                                    ->placeholder('Programme Fee')
+                                    ->helperText('Shown at checkout for single-fee courses')
+                                    ->visible(fn (Get $get) => $get('package_mode') === 'single'),
+                            ]),
+
+                        Forms\Components\TagsInput::make('package_includes')
+                            ->label('Uniform Package Includes')
+                            ->placeholder('Add an item and press Enter')
+                            ->helperText('Listed under the fee table on the course page and at checkout')
+                            ->reorderable()
+                            ->visible(fn (Get $get) => $get('package_mode') === 'single'),
+                    ]),
+
                 Section::make('Base Pricing (NGN)')
                     ->description('Set base pricing in Nigerian Naira for both packages. Additional currencies can be configured below.')
                     ->schema([
                         Section::make('Basic Package (NGN)')
-                            ->description('Course fee + Registration fee')
+                            ->heading(fn (Get $get) => $get('package_mode') === 'single' ? 'Programme Fee (NGN)' : 'Basic Package (NGN)')
+                            ->description('Tuition/course fee + Registration fee + Uniform fee (optional)')
                             ->schema([
-                                Grid::make(3)
+                                Grid::make(4)
                                     ->schema([
                                         TextInput::make('course_fee')
-                                            ->label('Course Fee (₦)')
+                                            ->label(fn (Get $get) => $get('package_mode') === 'single' ? 'Tuition Fee (₦)' : 'Course Fee (₦)')
                                             ->numeric()
                                             ->required()
                                             ->minValue(0)
@@ -186,8 +217,16 @@ class CourseResource extends Resource
                                             ->prefix('₦')
                                             ->helperText('Basic package registration fee'),
                                             
+                                        TextInput::make('uniform_fee')
+                                            ->label('Uniform Fee (₦)')
+                                            ->numeric()
+                                            ->default(0)
+                                            ->minValue(0)
+                                            ->prefix('₦')
+                                            ->helperText('0 = no separate uniform line'),
+
                                         TextInput::make('discounted_price')
-                                            ->label('Discounted Course Fee (₦)')
+                                            ->label(fn (Get $get) => $get('package_mode') === 'single' ? 'Discounted Tuition Fee (₦)' : 'Discounted Course Fee (₦)')
                                             ->numeric()
                                             ->default(0)
                                             ->minValue(0)
@@ -197,6 +236,7 @@ class CourseResource extends Resource
                             ]),
 
                         Section::make('Premium Package (NGN)')
+                            ->visible(fn (Get $get) => $get('package_mode') !== 'single')
                             ->description('All-inclusive package pricing')
                             ->schema([
                                 Grid::make(2)
@@ -204,7 +244,8 @@ class CourseResource extends Resource
                                         TextInput::make('premium_package_fee')
                                             ->label('Premium Package Fee (₦)')
                                             ->numeric()
-                                            ->required()
+                                            ->default(0)
+                                            ->required(fn (Get $get) => $get('package_mode') !== 'single')
                                             ->minValue(0)
                                             ->prefix('₦')
                                             ->helperText('All-inclusive premium package price'),
@@ -233,6 +274,7 @@ class CourseResource extends Resource
                                             ->helperText('Hostel fee for basic package'),
                                             
                                         TextInput::make('premium_hostel_fee')
+                                            ->visible(fn (Get $get) => $get('package_mode') !== 'single')
                                             ->label('Premium Hostel Fee (₦)')
                                             ->numeric()
                                             ->default(0)
@@ -302,6 +344,7 @@ class CourseResource extends Resource
                                                     // Get base NGN prices from the form
                                                     $baseCourse = floatval($get('../../course_fee') ?? 0);
                                                     $baseRegistration = floatval($get('../../registration_fee') ?? 0);
+                                                    $baseUniform = floatval($get('../../uniform_fee') ?? 0);
                                                     $basePremium = floatval($get('../../premium_package_fee') ?? 0);
                                                     $baseHostel = floatval($get('../../hostel_fee') ?? 0);
                                                     $basePremiumHostel = floatval($get('../../premium_hostel_fee') ?? 0);
@@ -311,27 +354,16 @@ class CourseResource extends Resource
                                                     // Convert using exchange rate
                                                     $exchangeRate = floatval($currency->exchange_rate ?? 1);
                                                     
-                                                    if ($baseCourse > 0) {
-                                                        $set('course_fee', round($baseCourse / $exchangeRate, 2));
-                                                    }
-                                                    if ($baseRegistration > 0) {
-                                                        $set('registration_fee', round($baseRegistration / $exchangeRate, 2));
-                                                    }
-                                                    if ($basePremium > 0) {
-                                                        $set('premium_package_fee', round($basePremium / $exchangeRate, 2));
-                                                    }
-                                                    if ($baseHostel > 0) {
-                                                        $set('hostel_fee', round($baseHostel / $exchangeRate, 2));
-                                                    }
-                                                    if ($basePremiumHostel > 0) {
-                                                        $set('premium_hostel_fee', round($basePremiumHostel / $exchangeRate, 2));
-                                                    }
-                                                    if ($baseDiscounted > 0) {
-                                                        $set('discounted_price', round($baseDiscounted / $exchangeRate, 2));
-                                                    }
-                                                    if ($basePremiumDiscounted > 0) {
-                                                        $set('premium_discounted_price', round($basePremiumDiscounted / $exchangeRate, 2));
-                                                    }
+                                                    $convert = fn (float $amount) => $amount > 0 ? round($amount / $exchangeRate, 2) : 0;
+
+                                                    $set('course_fee', $convert($baseCourse));
+                                                    $set('registration_fee', $convert($baseRegistration));
+                                                    $set('uniform_fee', $convert($baseUniform));
+                                                    $set('premium_package_fee', $convert($basePremium));
+                                                    $set('hostel_fee', $convert($baseHostel));
+                                                    $set('premium_hostel_fee', $convert($basePremiumHostel));
+                                                    $set('discounted_price', $convert($baseDiscounted));
+                                                    $set('premium_discounted_price', $convert($basePremiumDiscounted));
                                                     
                                                     // Trigger calculations after conversion
                                                     self::updatePackageCalculations($get, $set);
@@ -342,9 +374,9 @@ class CourseResource extends Resource
                                     ]),
 
                                 Section::make('Basic Package Pricing')
-                                    ->description('Course fee + Registration fee + Optional hostel')
+                                    ->description('Course/tuition fee + Registration fee + Uniform fee + Optional hostel')
                                     ->schema([
-                                        Grid::make(4)
+                                        Grid::make(5)
                                             ->schema([
                                                 TextInput::make('course_fee')
                                                     ->label('Course Fee')
@@ -359,6 +391,17 @@ class CourseResource extends Resource
 
                                                 TextInput::make('registration_fee')
                                                     ->label('Registration Fee')
+                                                    ->numeric()
+                                                    ->default(0)
+                                                    ->minValue(0)
+                                                    ->step(0.01)
+                                                    ->live()
+                                                    ->afterStateUpdated(function (Get $get, Set $set) {
+                                                        self::updatePackageCalculations($get, $set);
+                                                    }),
+
+                                                TextInput::make('uniform_fee')
+                                                    ->label('Uniform Fee')
                                                     ->numeric()
                                                     ->default(0)
                                                     ->minValue(0)
@@ -393,6 +436,7 @@ class CourseResource extends Resource
 
                                 Section::make('Premium Package Pricing')
                                     ->description('All-inclusive package with optional discount and hostel')
+                                    ->visible(fn (Get $get) => $get('../../package_mode') !== 'single')
                                     ->schema([
                                         Grid::make(3)
                                             ->schema([
@@ -651,10 +695,11 @@ class CourseResource extends Resource
         // Basic Package Calculations
         $courseFee = floatval($get('course_fee') ?? 0);
         $registrationFee = floatval($get('registration_fee') ?? 0);
+        $uniformFee = floatval($get('uniform_fee') ?? 0);
         $discountedPrice = floatval($get('discounted_price') ?? 0);
         
-        $effectivePrice = ($discountedPrice > 0) ? $discountedPrice : $courseFee;
-        $basicTotal = $effectivePrice + $registrationFee;
+        $effectivePrice = ($discountedPrice > 0 && $discountedPrice < $courseFee) ? $discountedPrice : $courseFee;
+        $basicTotal = $effectivePrice + $registrationFee + $uniformFee;
         $basicUpfront = round($basicTotal * 0.7, 2);
         
         $set('basic_package_total', number_format($basicTotal, 2, '.', ''));
@@ -664,7 +709,7 @@ class CourseResource extends Resource
         $premiumFee = floatval($get('premium_package_fee') ?? 0);
         $premiumDiscounted = floatval($get('premium_discounted_price') ?? 0);
         
-        $effectivePremium = ($premiumDiscounted > 0) ? $premiumDiscounted : $premiumFee;
+        $effectivePremium = ($premiumDiscounted > 0 && $premiumDiscounted < $premiumFee) ? $premiumDiscounted : $premiumFee;
         $premiumUpfront = round($effectivePremium * 0.7, 2);
         
         $set('premium_package_total', number_format($effectivePremium, 2, '.', ''));
@@ -697,15 +742,18 @@ class CourseResource extends Resource
                     ->sortable()
                     ->formatStateUsing(function ($state, $record) {
                         $courseFee = floatval($state ?? 0);
-                        $registrationFee = floatval($record->registration_fee ?? 0);
-                        $total = $courseFee + $registrationFee;
+                        $discounted = floatval($record->discounted_price ?? 0);
+                        $effective = ($discounted > 0 && $discounted < $courseFee) ? $discounted : $courseFee;
+                        $total = $effective + floatval($record->registration_fee ?? 0) + floatval($record->uniform_fee ?? 0);
                         return number_format($total, 0);
                     }),
                     
                 TextColumn::make('premium_package_fee')
                     ->label('Premium (NGN)')
-                    ->money('NGN')
-                    ->sortable(),
+                    ->sortable()
+                    ->formatStateUsing(fn ($state, $record) => ($record->package_mode ?? 'both') === 'single'
+                        ? 'Single fee'
+                        : number_format(floatval($state ?? 0), 0)),
 
                 TextColumn::make('coursePrices')
                     ->label('Currencies')
