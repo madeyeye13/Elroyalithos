@@ -19,6 +19,7 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\TuitionController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\ConsultationController;
 
 Route::get('/', function () {
     $recentPosts = BlogPost::with(['category', 'author'])
@@ -411,3 +412,6 @@ Route::get('/terms-and-conditions', function () {
 Route::get('/privacy-policy', function () {
     return view('privacy');
 })->name('privacy');
+
+Route::get('/consultation', [ConsultationController::class, 'index'])->name('consultation');
+Route::post('/consultation', [ConsultationController::class, 'store'])->name('consultation.store');
