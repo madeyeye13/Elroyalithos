@@ -190,6 +190,12 @@ class CourseResource extends Resource
                             ->helperText('Listed under the fee table on the course page and at checkout')
                             ->reorderable()
                             ->visible(fn (Get $get) => $get('package_mode') === 'single'),
+
+                        RichEditor::make('pricing_notes')
+                            ->label('Notes Under the Fees')
+                            ->helperText('Shown on the course page below the fee table, e.g. "Why Choose El Royalithos" and important notes. Headings display in capital letters.')
+                            ->toolbarButtons(['bold', 'italic', 'h3', 'bulletList', 'orderedList', 'link', 'undo', 'redo'])
+                            ->columnSpanFull(),
                     ]),
 
                 Section::make('Base Pricing (NGN)')

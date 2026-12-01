@@ -92,6 +92,17 @@
     font-family: var(--font-2); font-size: 14px; line-height: 1.85;
     color: var(--text-muted); margin-bottom: 32px;
   }
+  .cd-course-desc p { margin: 0 0 14px; }
+  .cd-course-desc h2, .cd-course-desc h3 {
+    font-family: var(--font-2); font-size: 15px; font-weight: 700;
+    color: var(--brand-purple); text-transform: uppercase; letter-spacing: .04em;
+    margin: 26px 0 10px;
+  }
+  .cd-course-desc ul { list-style: disc; padding-left: 20px; margin: 0 0 14px; }
+  .cd-course-desc ol { list-style: decimal; padding-left: 20px; margin: 0 0 14px; }
+  .cd-course-desc li { margin-bottom: 6px; }
+  .cd-course-desc strong { color: var(--text-dark); }
+  .cd-course-desc a { color: var(--brand-purple); text-decoration: underline; }
   .cd-meta-row {
     display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
     background: rgba(162,42,114,.12);
@@ -157,6 +168,20 @@
     margin-top: 7px;
   }
 
+  /* Module headings and sub-sections inside the outline */
+  .cd-outline-panel .course-outline h2,
+  .cd-outline-panel .course-outline h3 {
+    font-family: var(--font-2); font-size: 15px; font-weight: 700;
+    color: var(--text-dark); text-transform: uppercase; letter-spacing: .03em;
+    margin: 30px 0 8px; padding-bottom: 8px;
+    border-bottom: 2px solid rgba(162,42,114,.15);
+  }
+  .cd-outline-panel .course-outline > :first-child { margin-top: 0; }
+  .cd-outline-panel .course-outline p {
+    font-size: 14px; line-height: 1.75; color: var(--text-mid); margin: 10px 0;
+  }
+  .cd-outline-panel .course-outline ul { margin-bottom: 8px; }
+
   .cd-note {
     margin-top: 28px; padding: 18px 22px;
     background: rgba(162,42,114,.05);
@@ -179,6 +204,17 @@
   .cd-fee-subtitle { font-family: var(--font-2); font-size: 15px; font-weight: 700; color: var(--brand-purple); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 10px; }
   .cd-fee-list { list-style: none; padding: 0; margin: 0; }
   .cd-fee-list li { font-family: var(--font-2); font-size: 14px; color: var(--text-mid); padding: 6px 0 6px 18px; position: relative; }
+  .cd-fee-notes { font-family: var(--font-2); font-size: 14px; line-height: 1.8; color: var(--text-mid); }
+  .cd-fee-notes h2, .cd-fee-notes h3 {
+    font-family: var(--font-2); font-size: 18px; font-weight: 700; line-height: 1.3;
+    color: var(--brand-purple); text-transform: uppercase; letter-spacing: .02em;
+    margin: 30px 0 12px;
+  }
+  .cd-fee-notes > :first-child { margin-top: 0; }
+  .cd-fee-notes p { margin: 0 0 12px; }
+  .cd-fee-notes strong { color: var(--text-dark); }
+  .cd-fee-notes ul { list-style: disc; padding-left: 20px; margin: 0 0 12px; }
+  .cd-fee-notes a { color: var(--brand-purple); text-decoration: underline; }
   .cd-fee-list li::before { content: ''; position: absolute; left: 0; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-grad); }
 
   /* ── CTA BLOCK ── */
@@ -421,6 +457,10 @@
                                 @endforeach
                             </ul>
                         </div>
+                    @endif
+
+                    @if($course->pricing_notes)
+                        <div class="cd-fee-notes">{!! $course->pricing_notes !!}</div>
                     @endif
                 @else
                     {{-- Basic Package --}}

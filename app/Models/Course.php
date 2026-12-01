@@ -29,6 +29,7 @@ class Course extends Model
         'package_mode',
         'package_name',
         'package_includes',
+        'pricing_notes',
         // Premium package pricing (all-inclusive except hostel)
         'premium_package_fee',
         'premium_discounted_price',
