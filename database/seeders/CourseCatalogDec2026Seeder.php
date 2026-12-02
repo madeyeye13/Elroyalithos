@@ -47,7 +47,7 @@ class CourseCatalogDec2026Seeder extends Seeder
 
         // ── Existing 3-month courses: new photo + hostel ─────────────────────
         $this->updateExisting('professional-chef-course', [
-            'sort_order' => 2,
+            'sort_order' => 1,
             'is_featured' => true,
             'has_hostel_option' => true,
             'hostel_fee' => 250000,
@@ -56,7 +56,7 @@ class CourseCatalogDec2026Seeder extends Seeder
         ], 'professional-culinary-arts.jpg');
 
         $this->updateExisting('cake-making-and-sugarcraft', [
-            'sort_order' => 3,
+            'sort_order' => 2,
             'is_featured' => true,
             'has_hostel_option' => true,
             'hostel_fee' => 250000,
@@ -70,8 +70,8 @@ class CourseCatalogDec2026Seeder extends Seeder
         // ── New courses ───────────────────────────────────────────────────────
         $this->upsertCourse($this->combinationCourse(), 'combination-chef-course.jpg');
         $this->upsertCourse($this->continentalCourse(), 'continental-cuisine.jpg');
-        $this->upsertCourse($this->africanCourse(), null, $oldCookingPhoto);
-        $this->upsertCourse($this->breadCourse(), 'kitchen-training.jpg');
+        $this->upsertCourse($this->africanCourse(), 'nigerian-cuisine.jpg');
+        $this->upsertCourse($this->breadCourse(), 'bread-making-nigerian-pastry.jpg');
         $this->upsertCourse($this->cakeDecoratingCourse(), 'cake-making-and-decorating.jpg');
         $this->upsertCourse($this->sugarcraftCourse(), 'sugarcraft-specialty-cake.jpg');
 
@@ -280,7 +280,7 @@ class CourseCatalogDec2026Seeder extends Seeder
             'hostel_label' => '6 Months Accommodation',
             'hostel_note' => 'Accommodation during internship is not included.',
             'is_featured' => true,
-            'sort_order' => 1,
+            'sort_order' => 3,
             'meta_title' => 'Professional Combination Chef Course – Lagos',
             'meta_description' => '9-month chef programme in Lagos: culinary arts, pastry, cake making and sugarcraft, plus 3 months industrial training in a 5-star hotel.',
             'meta_keywords' => 'chef course Lagos, culinary and cake course, professional chef training Nigeria, catering school Lagos, chef internship',
@@ -341,8 +341,8 @@ class CourseCatalogDec2026Seeder extends Seeder
     private function africanCourse(): array
     {
         return $this->shortCourse(
-            'culinary-arts-african-cuisine',
-            'Culinary Arts – African Cuisine',
+            'culinary-arts-nigerian-cuisine',
+            'Culinary Arts – Nigerian Cuisine',
             'A 4-week short course in Nigerian and West African cooking: traditional soups and stews, rice dishes, snacks and street foods, spices and presentation.',
             [
                 'Introduction to African Cuisine',
@@ -355,8 +355,8 @@ class CourseCatalogDec2026Seeder extends Seeder
                 'Food Presentation and Plating',
             ],
             480000,
-            'African Cuisine Course (4 Weeks) – Lagos',
-            '4-week African cuisine course in Lagos: Nigerian soups and stews, rice dishes, snacks, street food and seasoning. Practical ingredients provided.',
+            'Nigerian Cuisine Course (4 Weeks) – Lagos',
+            '4-week Nigerian cuisine course in Lagos: soups and stews, rice dishes, snacks, street food and seasoning. Practical ingredients provided.',
             5
         );
     }
