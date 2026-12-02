@@ -72,7 +72,7 @@ class CourseCatalogDec2026Seeder extends Seeder
         $this->upsertCourse($this->continentalCourse(), 'continental-cuisine.jpg');
         $this->upsertCourse($this->africanCourse(), null, $oldCookingPhoto);
         $this->upsertCourse($this->breadCourse(), 'kitchen-training.jpg');
-        $this->upsertCourse($this->cakeDecoratingCourse(), null, $oldCakePhoto);
+        $this->upsertCourse($this->cakeDecoratingCourse(), 'cake-making-and-decorating.jpg');
         $this->upsertCourse($this->sugarcraftCourse(), 'sugarcraft-specialty-cake.jpg');
 
         // ── Rebuild optimised image sizes for every course (sharper cards) ────
@@ -178,8 +178,12 @@ class CourseCatalogDec2026Seeder extends Seeder
             return null;
         }
 
-        $target = "courses/2026/{$slug}.jpg";
-        Storage::disk('public')->put($target, file_get_contents($source));
+        // Content-based name: a replaced photo gets a new URL, so browsers don't show the old one.
+        $contents = file_get_contents($source);
+        $target = "courses/2026/{$slug}-" . substr(md5($contents), 0, 8) . '.jpg';
+        if (!Storage::disk('public')->exists($target)) {
+            Storage::disk('public')->put($target, $contents);
+        }
 
         return $target;
     }
@@ -447,11 +451,11 @@ class CourseCatalogDec2026Seeder extends Seeder
 
         return $this->cakeCourseBase(
             'cake-making-and-decorating',
-            'Cake Making and Decorating',
+            'Cake Making and Decorating (Beginner Course)',
             'Learn professional cake baking, fillings, buttercream, whipped cream and ganache finishing, basic decorating and cake costing in this hands-on course.',
             $outline,
             $this->uniformBasic,
-            'Cake Making and Decorating Course – Lagos',
+            'Beginner Cake Making & Decorating Course – Lagos',
             'Hands-on cake making and decorating course in Lagos: baking science, fillings, buttercream, whipped cream, ganache, decorating and costing.',
             7
         );
