@@ -36,6 +36,10 @@ class ImageOptimizationService
         $filename = $pathInfo['filename'];
         $optimizedImages = [];
 
+        // Save optimised copies next to the original (e.g. courses/2026/optimized/...),
+        // which is where generateResponsiveImageHtml() looks for them.
+        $directory = dirname($imagePath);
+
         foreach ($this->sizes as $sizeName => $dimensions) {
             foreach ($this->formats as $format) {
                 $optimizedPath = $this->generateOptimizedImage(
