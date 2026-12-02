@@ -398,9 +398,6 @@
             @else
                 <p style="font-family:var(--font-2);font-size:14px;color:var(--text-muted);">Course outline will be provided upon enrollment.</p>
             @endif
-            <div class="cd-note">
-                <strong>Note:</strong> Students collaborate together on practical cooking sessions, fostering teamwork and real-world experience in professional kitchen environments.
-            </div>
         </div>
 
         {{-- Pricing Panel --}}
@@ -421,6 +418,8 @@
                             <tr><th>Description</th><th>Amount</th></tr>
                         </thead>
                         <tbody>
+                            @php $allInclusive = $basic['registration_fee'] <= 0 && $basic['uniform_fee'] <= 0; @endphp
+                            @unless($allInclusive)
                             <tr>
                                 <td>Tuition Fee</td>
                                 <td>
@@ -430,6 +429,7 @@
                                     {{ $cur->formatPrice($basic['effective_course_fee']) }}
                                 </td>
                             </tr>
+                            @endunless
                             @if($basic['registration_fee'] > 0)
                                 <tr><td>Registration Fee</td><td>{{ $cur->formatPrice($basic['registration_fee']) }}</td></tr>
                             @endif
@@ -437,7 +437,7 @@
                                 <tr><td>Uniform Package</td><td>{{ $cur->formatPrice($basic['uniform_fee']) }}</td></tr>
                             @endif
                             <tr class="cd-fee-total">
-                                <td>Total Programme Fee</td>
+                                <td>{{ $allInclusive ? 'Total All-Inclusive Fee' : 'Total Programme Fee' }}</td>
                                 <td>
                                     @if($basic['has_discount'])
                                         <span class="cd-fee-old">{{ $cur->formatPrice($basic['original_total']) }}</span>
@@ -562,12 +562,16 @@
 
                 @if($course->has_hostel_option && $packages['hostel_fee'] > 0)
                     <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-                        <h3 class="font-playfair text-lg font-bold text-yellow-800 mb-3">Hostel Accommodation</h3>
+                        <h3 class="font-playfair text-lg font-bold text-yellow-800 mb-3">Hostel Accommodation (Optional)</h3>
+                        <p class="text-sm text-yellow-700 mb-3">Hostel accommodation is available to students who require it during their training period.</p>
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-yellow-700">Accommodation Fee</span>
+                            <span class="text-yellow-700">{{ $course->hostel_label ?: 'Accommodation Fee' }}</span>
                             <span class="font-bold text-lg text-yellow-800">{{ $cur->formatPrice($packages['hostel_fee']) }}</span>
                         </div>
-                        <p class="text-sm text-yellow-700">Optional hostel accommodation is available. Add it during checkout if needed.</p>
+                        @if($course->hostel_note)
+                            <p class="text-sm text-yellow-800"><strong>Please Note:</strong> {{ $course->hostel_note }}</p>
+                        @endif
+                        <p class="text-xs text-yellow-700 mt-2">You can add hostel accommodation during checkout.</p>
                     </div>
                 @endif
 
@@ -610,8 +614,8 @@
 <section class="cd-related">
     <div class="cd-related-inner">
         <div class="cd-related-header fade-in stagger-4">
-            <h2 class="cd-related-title">Related Courses</h2>
-            <p class="cd-related-sub">Explore our comprehensive range of culinary and hospitality courses to build your complete skill set.</p>
+            <h2 class="cd-related-title">Other Courses</h2>
+            <p class="cd-related-sub">Explore our other culinary, cake and pastry courses to build your complete skill set.</p>
         </div>
         <div class="cd-related-grid">
             @foreach($relatedCourses as $relatedCourse)

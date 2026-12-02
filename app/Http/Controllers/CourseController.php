@@ -45,7 +45,7 @@ class CourseController extends Controller
         // Get related courses (same category or featured)
         $relatedCourses = Course::active()
             ->where('id', '!=', $course->id)
-            ->where('is_featured', true)
+            ->ordered()
             ->limit(6)
             ->get();
 

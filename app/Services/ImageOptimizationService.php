@@ -10,9 +10,9 @@ use Illuminate\Support\Str;
 class ImageOptimizationService
 {
     protected array $sizes = [
-        'small' => ['width' => 300, 'height' => 225],     // For actual ~376px display
-        'medium' => ['width' => 450, 'height' => 338],    // For high-DPI displays
-        'large' => ['width' => 800, 'height' => 600],     // For larger containers
+        'small' => ['width' => 480, 'height' => 360],     // Phones / small cards
+        'medium' => ['width' => 800, 'height' => 600],    // Course cards, high-DPI phones
+        'large' => ['width' => 1600, 'height' => 1200],   // Course page hero, high-DPI screens
     ];
     protected array $formats = ['webp', 'jpg'];
 
@@ -64,11 +64,9 @@ class ImageOptimizationService
     ): string {
         $image = $this->manager->read($originalPath);
 
-        // Resize all images while maintaining aspect ratio
-        $image->resize($dimensions['width'], $dimensions['height'], function ($constraint) {
-            $constraint->aspectRatio();
-            $constraint->upsize();
-        });
+        // Shrink to the target width while keeping the original proportions (never upscale).
+        // Intervention Image v3: resize() would stretch the image, scaleDown() keeps the aspect ratio.
+        $image->scaleDown(width: $dimensions['width']);
 
         // Generate filename
         $optimizedFilename = "{$filename}_{$sizeName}.{$format}";
@@ -130,7 +128,7 @@ class ImageOptimizationService
         // Better default sizes for course cards/thumbnails
         // Use much smaller values to force browser to pick small image
         // Since rendered size is 354px, use 200px to account for DPR
-        $defaultSizes = $sizesAttribute ?: "(max-width: 640px) 200px, (max-width: 1024px) 200px, 200px";
+        $defaultSizes = $sizesAttribute ?: "(max-width: 640px) 100vw, (max-width: 1024px) 60vw, 640px";
 
         return "
         <picture>

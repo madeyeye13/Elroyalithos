@@ -187,7 +187,7 @@ public function store(Request $request, Course $course)
 
         // Calculate pricing components
         $packageType = $request->package_type;
-        $includeHostel = $request->boolean('include_hostel');
+        $includeHostel = $request->boolean('include_hostel') && $course->has_hostel_option;
         
         // Determine course fee based on package type
         $courseFee = $packageType === 'basic' ? $coursePrice->course_fee : $coursePrice->premium_package_fee;
@@ -319,7 +319,7 @@ public function store(Request $request, Course $course)
 public function calculatePricing(Request $request, Course $course)
 {
     $packageType = $request->input('package_type', 'basic');
-    $includeHostel = $request->boolean('include_hostel');
+    $includeHostel = $request->boolean('include_hostel') && $course->has_hostel_option;
     $paymentType = $request->input('payment_type', 'full');
     $currencyId = $request->input('currency_id') ?? session('currency_id') ?? Currency::getDefault()->id;
 

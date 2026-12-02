@@ -543,7 +543,19 @@ class CourseResource extends Resource
                                     
                                 Toggle::make('has_hostel_option')
                                     ->label('Has Hostel Option')
-                                    ->default(false),
+                                    ->helperText('Set the hostel price in the pricing sections (Basic Hostel Fee)')
+                                    ->default(false)
+                                    ->live(),
+
+                                TextInput::make('hostel_label')
+                                    ->label('Hostel Fee Label')
+                                    ->placeholder('e.g. 3 Months Accommodation')
+                                    ->visible(fn (Get $get) => (bool) $get('has_hostel_option')),
+
+                                TextInput::make('hostel_note')
+                                    ->label('Hostel Note')
+                                    ->placeholder('e.g. Accommodation during internship is not included.')
+                                    ->visible(fn (Get $get) => (bool) $get('has_hostel_option')),
                                     
                                 Toggle::make('is_active')
                                     ->label('Active')

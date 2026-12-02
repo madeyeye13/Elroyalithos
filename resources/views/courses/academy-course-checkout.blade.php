@@ -374,7 +374,8 @@
                         @if($pricingPackages['single'])
                             <table class="co-fee-table" id="singleFeeTable">
                                 <tbody>
-                                    <tr>
+                                    @php $allInclusive = $basicPricing['registration_fee'] <= 0 && $basicPricing['uniform_fee'] <= 0; @endphp
+                                    <tr @if($allInclusive) style="display:none" @endif>
                                         <td>Tuition Fee</td>
                                         <td id="feeTuition">
                                             @if($basicPricing['has_discount'])
@@ -389,7 +390,7 @@
                                     @if($basicPricing['uniform_fee'] > 0)
                                     <tr><td>Uniform Package</td><td id="feeUniform">{{ $currentCurrency->formatPrice($basicPricing['uniform_fee']) }}</td></tr>
                                     @endif
-                                    <tr class="co-fee-total"><td>Total Programme Fee</td><td id="feeTotal">{{ $currentCurrency->formatPrice($basicPricing['total']) }}</td></tr>
+                                    <tr class="co-fee-total"><td>{{ $allInclusive ? 'Total All-Inclusive Fee' : 'Total Programme Fee' }}</td><td id="feeTotal">{{ $currentCurrency->formatPrice($basicPricing['total']) }}</td></tr>
                                 </tbody>
                             </table>
                         @endif
