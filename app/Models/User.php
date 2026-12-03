@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens; 
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -52,6 +54,16 @@ class User extends Authenticatable
     public function courseEnrollments()
     {
         return $this->hasMany(CourseEnrollment::class);
+    }
+
+    /**
+     * Who may open the admin panel (/admin).
+     * Required by Filament when APP_ENV=production; only admins get in,
+     * students who registered on the website do not.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return (bool) $this->is_admin;
     }
 
 

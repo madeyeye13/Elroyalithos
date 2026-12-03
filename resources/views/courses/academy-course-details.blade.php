@@ -65,7 +65,7 @@
 
   /* ── COURSE HEADER ── */
   .cd-header {
-    display: grid; grid-template-columns: 1fr 1fr;
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
     gap: 1px; background: rgba(162,42,114,.12);
     margin-bottom: 1px;
   }
@@ -104,7 +104,7 @@
   .cd-course-desc strong { color: var(--text-dark); }
   .cd-course-desc a { color: var(--brand-purple); text-decoration: underline; }
   .cd-meta-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1px;
     background: rgba(162,42,114,.12);
   }
   .cd-meta-cell {
@@ -125,7 +125,7 @@
 
   /* ── DETAILS GRID ── */
   .cd-details {
-    display: grid; grid-template-columns: 1fr 1fr;
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
     gap: 1px; background: rgba(162,42,114,.12);
     margin-bottom: 1px;
   }
@@ -314,15 +314,26 @@
 
   @media (max-width: 1023px) {
     .cd-wrap   { padding: 48px 24px 64px; }
-    .cd-header { grid-template-columns: 1fr; }
+    .cd-header { grid-template-columns: minmax(0,1fr); }
     .cd-header-img-panel img,
     .cd-header-img-panel picture img { min-height: 300px; }
     .cd-header-info { padding: 36px 28px; }
-    .cd-details { grid-template-columns: 1fr; }
+    .cd-details { grid-template-columns: minmax(0,1fr); }
     .cd-outline-panel,
     .cd-pricing-panel { padding: 36px 28px; }
     .cd-related { padding: 64px 24px; }
-    .cd-related-grid { grid-template-columns: 1fr; }
+    .cd-related-grid { grid-template-columns: minmax(0,1fr); }
+  }
+  /* Never let long words or tables push the page sideways */
+  .cd-header > *, .cd-details > *, .cd-related-grid > * { min-width: 0; }
+  .cd-course-title, .cd-course-desc, .course-outline, .cd-fee-notes { overflow-wrap: anywhere; }
+  @media (max-width: 400px) {
+    .cd-wrap { padding: 32px 14px 48px; }
+    .cd-header-info, .cd-outline-panel, .cd-pricing-panel { padding: 28px 18px; }
+    .cd-fee-table th, .cd-fee-table td { padding: 12px 8px; font-size: 14px; }
+    .cd-meta-cell { padding: 16px 10px; min-width: 0; }
+    .cd-meta-num { font-size: 18px; overflow-wrap: anywhere; }
+    .cd-meta-lbl { letter-spacing: .08em; }
   }
   @media (max-width: 767px) {
     .cd-currency-bar { justify-content: stretch; }

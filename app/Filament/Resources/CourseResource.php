@@ -145,7 +145,12 @@ class CourseResource extends Resource
                             ->label('Course Image')
                             ->image()
                             ->directory('courses')
-                            ->maxSize(2048),
+                            // Large phone photos are scaled down in the browser before upload
+                            ->imageResizeMode('contain')
+                            ->imageResizeTargetWidth('2000')
+                            ->imageResizeTargetHeight('2000')
+                            ->imageResizeUpscale(false)
+                            ->maxSize(10240), // 10 MB
 
                         TextInput::make('duration_weeks')
                             ->label('Duration')

@@ -155,6 +155,13 @@
         transition: all 0.3s;
     }
     .mobile-outline-btn:hover { background: #a22a72; color: white; }
+
+    /* Small laptops / tablets in landscape (1024–1279px): the full desktop menu
+       is wider than the screen, so tighten spacing to stop sideways scrolling. */
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        nav[aria-label="Main navigation"] .nav-link-item { padding-left: 9px !important; padding-right: 9px !important; font-size: 13px; }
+        .nav-outline-btn { padding: 9px 12px; letter-spacing: 0.04em; font-size: 11px; }
+    }
 </style>
 
 
