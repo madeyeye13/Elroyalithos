@@ -18,6 +18,26 @@
     margin: 0 auto;
     display: block;
 }
+
+/* Pictures inside posts */
+.prose figure { margin: 2rem 0; }
+.prose figure img { width: 100%; height: auto; border-radius: 6px; }
+.prose figcaption { text-align: center; font-size: 0.875rem; color: #6b7280; font-style: italic; margin-top: 0.6rem; }
+
+/* Links and quotes inside posts */
+.prose a:not([href*="/storage/"]) { color: #a22a72; text-decoration: underline; text-underline-offset: 2px; }
+.prose a:not([href*="/storage/"]):hover { color: #e31f21; }
+.prose blockquote { border-left: 4px solid #a22a72; background: rgba(162,42,114,.05); padding: 0.75rem 1.25rem; font-style: italic; color: #374151; }
+
+/* End-of-post call to action */
+.post-cta { margin: 3rem 0 1rem; padding: 2rem; background: linear-gradient(135deg, #a22a72, #e31f21); color: #fff; border-radius: 8px; text-align: center; }
+.post-cta h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; line-height: 1.25; margin: 0 0 0.6rem; color: #fff; }
+.post-cta p { margin: 0 auto 1.4rem; max-width: 34rem; opacity: .92; font-size: 0.95rem; }
+.post-cta .post-cta-btns { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+.post-cta a { display: inline-block; padding: 0.8rem 1.5rem; font-weight: 600; font-size: 0.8rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border: 2px solid #fff; }
+.post-cta a.primary { background: #fff; color: #a22a72; }
+.post-cta a.secondary { color: #fff; }
+.post-cta a:hover { opacity: .9; }
 </style>
 
 <nav class="bg-white border-b border-gray-200">
@@ -98,6 +118,16 @@
     <div class="prose text-gray-800 max-w-none">
         {!! $post->content !!}
     </div>
+
+    <!-- Call to action (shown on every post) -->
+    <aside class="post-cta" aria-label="Train with El Royalithos">
+        <h3>Turn Your Passion Into a Profession</h3>
+        <p>Hands-on culinary, pastry and cake training in Lagos, from 4-week short courses to our 9-month Professional Combination Chef Course.</p>
+        <div class="post-cta-btns">
+            <a href="{{ route('academy') }}" class="primary">Explore Our Courses</a>
+            <a href="{{ route('consultation') }}" class="secondary">Book a Consultation</a>
+        </div>
+    </aside>
 
     <!-- Tags -->
     @php

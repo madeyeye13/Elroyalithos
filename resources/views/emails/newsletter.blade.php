@@ -22,7 +22,7 @@
         }
         
         .header {
-            background: linear-gradient(135deg, #dc2626, #ef4444);
+            background: #a22a72; background: linear-gradient(135deg, #a22a72, #e31f21);
             color: white;
             padding: 30px;
             text-align: center;
@@ -42,7 +42,7 @@
         }
         
         .content h2 {
-            color: #dc2626;
+            color: #a22a72;
             margin-top: 0;
         }
         
@@ -72,7 +72,7 @@
         }
         
         .unsubscribe a {
-            color: #dc2626;
+            color: #a22a72;
             text-decoration: none;
         }
         
@@ -94,7 +94,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🍽️ {{ config('app.name', 'Culinary Newsletter') }}</h1>
+            <h1>El Royalithos Catering Institute</h1>
         </div>
         
         <div class="content">
@@ -106,7 +106,7 @@
             
             <p style="color: #666; font-size: 14px;">
                 <strong>Happy cooking!</strong><br>
-                The {{ config('app.name', 'Culinary') }} Team
+                The El Royalithos Team
             </p>
         </div>
         
@@ -115,7 +115,7 @@
                 Don't want to receive these emails? 
                 <a href="{{ $subscriber->unsubscribe_url }}">Unsubscribe here</a>
             </p>
-            <p>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} El Royalithos Catering Institute Ltd. All rights reserved.</p>
         </div>
     </div>
 </body>
