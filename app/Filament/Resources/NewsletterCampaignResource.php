@@ -157,8 +157,20 @@ class NewsletterCampaignResource extends Resource
                     ->action(function (NewsletterCampaign $record, array $data) {
                         $preview = new NewsletterSubscriber(['email' => $data['email'], 'name' => auth()->user()?->name]);
                         $preview->unsubscribe_token = 'preview';
-                        Mail::to($data['email'])->send(new NewsletterEmail('[TEST] ' . $record->subject, $record->content, $preview));
-                        Notification::make()->title('Test email sent to ' . $data['email'])->success()->send();
+                        try {
+                            Mail::to($data['email'])->send(new NewsletterEmail('[TEST] ' . $record->subject, $record->content, $preview));
+                            Notification::make()->title('Test email sent to ' . $data['email'])->success()->send();
+                        } catch (\Throwable $e) {
+                            $limited = str_contains(strtolower($e->getMessage()), 'ratelimit');
+                            Notification::make()
+                                ->title('Test email could not be sent')
+                                ->body($limited
+                                    ? 'The mail server is limiting how many emails can be sent right now. Please try again in 15–30 minutes.'
+                                    : \Illuminate\Support\Str::limit($e->getMessage(), 250))
+                                ->danger()
+                                ->persistent()
+                                ->send();
+                        }
                     }),
                 Tables\Actions\Action::make('retry_failed')
                     ->label('Retry failed')
