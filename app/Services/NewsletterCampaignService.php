@@ -24,8 +24,11 @@ class NewsletterCampaignService
     /** Business timezone used for "today" and the send hour. */
     public const TIMEZONE = 'Africa/Lagos';
 
-    /** Safety cap per hourly run, so one run never takes too long. */
-    private const MAX_PER_RUN = 150;
+    /**
+     * Emails per run. The scheduler runs every 15 minutes, so 15 per run = up to 60/hour.
+     * Keeps us under Hostinger's outgoing rate limit (it refused mail after ~60 in a burst).
+     */
+    private const MAX_PER_RUN = 15;
 
     public function create(array $data): NewsletterCampaign
     {
@@ -151,17 +154,35 @@ class NewsletterCampaignService
                 Mail::to($subscriber->email)->send(new NewsletterEmail($campaign->subject, $campaign->content, $subscriber));
                 $recipient->update(['status' => 'sent', 'sent_at' => now(), 'error' => null]);
             } catch (\Throwable $e) {
+                if ($this->isRateLimited($e)) {
+                    // The mail server is asking us to slow down: leave this person queued
+                    // and stop; the next run (15 minutes later) carries on from here.
+                    Log::info("Newsletter campaign {$campaign->id}: mail server rate limit reached, pausing until next run.");
+                    break;
+                }
+
                 $recipient->update(['status' => 'failed', 'sent_at' => now(), 'error' => mb_substr($e->getMessage(), 0, 500)]);
                 Log::warning("Newsletter campaign {$campaign->id}: failed for {$subscriber->email}: {$e->getMessage()}");
             }
 
             $attempted++;
-            usleep(250000); // 0.25s between emails, gentle on the mail server
+            sleep(2); // a short pause between emails, gentle on the mail server
         }
 
         $this->refreshCounts($campaign);
 
         return $attempted;
+    }
+
+    /** Temporary "slow down" replies from the mail server (e.g. Hostinger 451 rate limit). */
+    private function isRateLimited(\Throwable $e): bool
+    {
+        $message = strtolower($e->getMessage());
+
+        return str_contains($message, 'ratelimit')
+            || str_contains($message, 'rate limit')
+            || str_contains($message, '"451"') || str_contains($message, ' 451 ')
+            || str_contains($message, 'too many');
     }
 
     public function refreshCounts(NewsletterCampaign $campaign): void
