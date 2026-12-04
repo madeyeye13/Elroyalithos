@@ -21,7 +21,7 @@ class NewsletterSubscriptionConfirmation extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Welcome to Our Newsletter! 🍽️',
+            subject: 'Please confirm your subscription - El Royalithos',
         );
     }
 

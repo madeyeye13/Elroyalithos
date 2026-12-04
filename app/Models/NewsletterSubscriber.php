@@ -19,12 +19,19 @@ class NewsletterSubscriber extends Model
         'unsubscribe_token',
         'ip_address',
         'user_agent',
+        'confirm_token',
+        'confirmed_at',
+        'confirmation_sent_at',
+        'spam_flagged_at',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'subscribed_at' => 'datetime',
         'unsubscribed_at' => 'datetime',
+        'confirmed_at' => 'datetime',
+        'confirmation_sent_at' => 'datetime',
+        'spam_flagged_at' => 'datetime',
     ];
 
     protected static function boot()
@@ -44,6 +51,12 @@ class NewsletterSubscriber extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    /** Link the subscriber clicks to confirm (double opt-in). */
+    public function getConfirmUrlAttribute(): string
+    {
+        return route('newsletter.confirm', $this->confirm_token ?: 'invalid');
     }
 
     public function scopeInactive($query)

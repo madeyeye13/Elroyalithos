@@ -152,7 +152,12 @@ Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
 
 
 // Newsletter routes
-Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
+Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])
+    ->middleware('throttle:5,60') // at most 5 sign-up attempts per IP per hour
+    ->name('newsletter.subscribe');
+Route::get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])
+    ->middleware('throttle:30,1')
+    ->name('newsletter.confirm');
 Route::get('newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])
     ->name('newsletter.unsubscribe');
 

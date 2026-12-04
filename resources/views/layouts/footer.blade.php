@@ -29,6 +29,11 @@
                         <!-- Newsletter Form -->
                         <form id="newsletter-form" class="space-y-3">
                             @csrf
+                            {{-- Spam trap: hidden from people, bots fill it in --}}
+                            <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;">
+                                <label for="newsletter-website">Website</label>
+                                <input type="text" name="website" id="newsletter-website" tabindex="-1" autocomplete="off">
+                            </div>
                             <input 
                                 type="email" 
                                 name="email"
@@ -140,6 +145,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            const formLoadedAt = Date.now(); // real visitors take a few seconds before submitting
             const form = document.getElementById('newsletter-form');
             const emailInput = document.getElementById('newsletter-email');
             const submitBtn = document.getElementById('newsletter-submit');
@@ -169,14 +175,18 @@
                             'Content-Type': 'application/json',
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') || '{{ csrf_token() }}'
                         },
-                        body: JSON.stringify({ email: email })
+                        body: JSON.stringify({
+                            email: email,
+                            website: (document.getElementById('newsletter-website') || {}).value || '',
+                            elapsed: Date.now() - formLoadedAt
+                        })
                     });
                     
                     const data = await response.json();
                     
                     if (data.success) {
                         // Show slide-in notification
-                        showSlideNotification('Thanks for subscribing! 🎉');
+                        showSlideNotification('Check your email to confirm ✉️');
                         
                         // Reset form
                         emailInput.value = '';
