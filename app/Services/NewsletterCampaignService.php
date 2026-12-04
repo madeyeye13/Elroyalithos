@@ -117,7 +117,8 @@ class NewsletterCampaignService
 
         $now = now(self::TIMEZONE);
         if (!$ignoreSchedule) {
-            if (Carbon::parse($campaign->starts_on)->startOfDay()->gt($now->copy()->startOfDay())) {
+            // Compare plain dates (YYYY-MM-DD) so the server timezone can't shift the day
+            if (Carbon::parse($campaign->starts_on)->toDateString() > $now->toDateString()) {
                 return 0; // not started yet
             }
             if ($now->hour < $campaign->send_hour) {
