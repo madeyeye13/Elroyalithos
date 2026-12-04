@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'El Royalithos | Blog')
+@section('title', $post->meta_title ?: ($post->title . ' | El Royalithos'))
 @section('content')
 
 <style>

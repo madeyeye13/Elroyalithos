@@ -72,12 +72,12 @@ class BlogSeoController extends Controller
             'canonical_url' => $post->canonical_url,
             'og_title' => $post->og_title ?: $post->title,
             'og_description' => $post->og_description ?: $post->excerpt,
-            'og_image' => $post->og_image ? asset($post->og_image) : ($post->featured_image ? asset($post->featured_image) : asset('images/default-og-image.jpg')),
+            'og_image' => self::storageUrl($post->og_image ?: $post->featured_image) ?? asset('images/default-og-image.jpg'),
             'og_type' => $post->og_type,
             'twitter_card' => $post->twitter_card_type,
             'twitter_title' => $post->twitter_title ?: $post->title,
             'twitter_description' => $post->twitter_description ?: $post->excerpt,
-            'twitter_image' => $post->twitter_image ? asset($post->twitter_image) : ($post->featured_image ? asset($post->featured_image) : asset('images/default-twitter-image.jpg')),
+            'twitter_image' => self::storageUrl($post->twitter_image ?: $post->featured_image) ?? asset('images/default-twitter-image.jpg'),
             'structured_data' => $structuredData,
             'published_time' => $post->published_at?->toISOString(),
             'modified_time' => $post->last_modified_at?->toISOString(),
@@ -391,5 +391,21 @@ class BlogSeoController extends Controller
                 ]);
             }
         });
+    }
+
+    /**
+     * Full URL for an uploaded file (stored on the public disk, served from /storage/...).
+     * Leaves full http(s) URLs untouched.
+     */
+    private static function storageUrl(?string $path): ?string
+    {
+        if (!$path) {
+            return null;
+        }
+        if (preg_match('#^https?://#i', $path)) {
+            return $path;
+        }
+
+        return asset('storage/' . ltrim(preg_replace('#^/?storage/#', '', $path), '/'));
     }
 }
