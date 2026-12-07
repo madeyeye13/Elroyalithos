@@ -588,7 +588,8 @@
 
                 <div class="bg-gray-100 border border-gray-200 rounded-lg p-4">
                     <h4 class="font-semibold text-gray-800 mb-2">Payment Options</h4>
-                    <p class="text-sm text-gray-600 mb-2">• Pay in full, or 70% upfront and the balance before completion</p>
+                    <p class="text-sm text-gray-600 mb-2">• Pay in full, or 70% upfront and the balance later</p>
+                    <p class="text-sm text-gray-600 mb-2">• {{ \App\Models\SiteSetting::get('balance_payment_terms') }}</p>
                     <p class="text-xs text-gray-500 italic">Payment details and options will be available at checkout</p>
                 </div>
             </div>

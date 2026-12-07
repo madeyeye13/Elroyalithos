@@ -117,6 +117,7 @@
                         <span class="detail-label">Remaining Balance:</span>
                         <span class="detail-value">₦{{ number_format($additionalData['remaining_balance'], 2) }}</span>
                     </div>
+                    <p style="font-size:13px;color:#666;margin:8px 0 0;">{{ \App\Models\SiteSetting::get('balance_payment_terms') }}</p>
                 @else
                     <div class="detail-row">
                         <span class="detail-label">Status:</span>

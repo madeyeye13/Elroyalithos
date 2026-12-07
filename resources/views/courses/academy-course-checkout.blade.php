@@ -508,7 +508,7 @@
                     </span>
                 </div>
                 <div id="balanceDueRow" style="display:none; justify-content:space-between; align-items:center; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(162,42,114,.2);">
-                    <span style="font-family:var(--font-2); font-size:12px; color:var(--text-muted);">Remaining balance (due before completion):</span>
+                    <span style="font-family:var(--font-2); font-size:12px; color:var(--text-muted);">Remaining balance:</span>
                     <span id="balanceDueAmt" style="font-family:var(--font-2); font-size:12px; font-weight:600; color:var(--brand-red);"></span>
                 </div>
             </div>
@@ -654,7 +654,7 @@
                             <div class="co-pay-amount" id="upfrontPaymentAmount">
                                 {{ $currentCurrency->formatPrice(round($pricingPackages['basic']['total'] * 0.7, 2)) }}
                             </div>
-                            <div class="co-pay-note">Remaining 30% to be paid before course completion</div>
+                            <div class="co-pay-note">{{ \App\Models\SiteSetting::get('balance_payment_terms') }}</div>
                         </div>
                     </label>
                 </div>

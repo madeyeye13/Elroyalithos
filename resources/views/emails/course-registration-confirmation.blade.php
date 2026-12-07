@@ -211,7 +211,7 @@
             <div class="outstanding-balance">
                 <h3>📋 Outstanding Balance</h3>
                 <div class="balance-amount">{{ $registration->formatted_balance_amount }}</div>
-                <p>This amount needs to be paid before course completion.</p>
+                <p>{{ \App\Models\SiteSetting::get('balance_payment_terms') }}</p>
                 <p>Need help with payment? Contact us below:</p>
                 <a href="https://wa.me/{{ config('app.whatsapp_number', '2348000000000') }}?text=Hi, I need help with my outstanding balance for {{ $course->title }}. My admission number is {{ $registration->admission_number }}" class="whatsapp-btn" target="_blank">
                     💬 Contact Us on WhatsApp
