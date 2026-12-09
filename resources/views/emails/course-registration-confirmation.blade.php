@@ -180,10 +180,12 @@
             </div>
             
             <div class="details-grid">
+                @if($registration->training_start_date)
                 <div class="detail-item">
                     <div class="detail-label">Training Start Date</div>
                     <div class="detail-value">{{ $registration->training_start_date->format('F j, Y') }}</div>
                 </div>
+                @endif
                 <div class="detail-item">
                     <div class="detail-label">Duration</div>
                     <div class="detail-value">{{ $course->duration_weeks }} Weeks</div>
@@ -223,7 +225,11 @@
                 <h4>📌 Important Information</h4>
                 <ul>
                     <li>Please save your <strong>Admission Number: {{ $registration->admission_number }}</strong></li>
+                    @if($registration->training_start_date)
                     <li>Training starts on <strong>{{ $registration->training_start_date->format('F j, Y') }}</strong></li>
+                    @else
+                    <li>We will contact you with your training start date</li>
+                    @endif
                     <li>You'll receive a detailed training schedule closer to the start date</li>
                     <li>{{ $course->has_certificate ? 'Certificate will be awarded upon successful completion' : 'Completion award will be given upon finishing the course' }}</li>
                     @if($registration->include_hostel)

@@ -506,25 +506,15 @@
      Video, slides, and all content preserved
 ═══════════════════════════════════════════ --}}
 <div class="er-hero-wrap">
-<section class="hero-section" id="heroSection">
+<section class="hero-section" id="erHeroSlider">
     <!-- Progress bar -->
-    <div class="progress-bar" id="progressBar"></div>
+    <div class="progress-bar" id="erHeroProgress"></div>
 
-    <!-- Video Slide -->
-    <div class="hero-video active" id="videoSlide">
-        <video
-            id="heroVideo"
-            muted autoplay playsinline loop preload="auto"
-            poster="{{ asset('image/Elroyalithos-thumbnail-optimized.webp') }}"
-            fetchpriority="high"
-        >
-            <source src="{{ asset('image/ElRoyalithos-catering-institute-classrooms-v2.webm') }}" type="video/webm">
-            Your browser does not support the video tag.
-        </video>
+    <!-- Slide 1 -->
+    <div class="hero-slide active" style="background-image: url('{{ asset('image/2.webp') }}')">
         <div class="hero-overlay"></div>
         <div class="hero-content">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                {{-- Label line --}}
                 <div style="display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;">
                     <span style="width:40px;height:1px;background:linear-gradient(to right,#a22a72,#e31f21);display:block;"></span>
                     <span style="font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.75);">Est. 2002 · Lagos &amp; Online</span>
@@ -536,60 +526,8 @@
                     Join El Royalithos to learn from expert chefs, take online cooking classes, and earn your culinary certificate in Nigeria or from anywhere in the world.
                 </p>
                 <div style="display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;">
-                    <a href="{{ route('academy') }}" aria-label="apply now">
-                        <button class="bg-gradient-brand text-white px-8 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-sm shadow-lg">
-                            Apply Now
-                        </button>
-                    </a>
-                    <a href="{{ route('about') }}" style="font-family:'Poppins',sans-serif;font-size:13px;color:rgba(255,255,255,.8);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:2px;letter-spacing:.05em;">
-                        Learn About Us →
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <script type="application/ld+json">
-        {
-            "@context": "https://schema.org",
-            "@type": "VideoObject",
-            "name": "Welcome to EL Royalithos",
-            "description": "Discover the world of professional cooking and embark on your culinary journey with EL Royalithos.",
-            "thumbnailUrl": "https://elroyalithos.com/image/Elroyalithos-thumbnail-optimized.webp",
-            "uploadDate": "2025-07-08T12:00:00+00:00",
-            "contentUrl": "https://elroyalithos.com/image/ElRoyalithos-catering-institute-classrooms.webm",
-            "embedUrl": "https://elroyalithos.com",
-            "duration": "PT0M30S",
-            "regionsAllowed": "NG",
-            "interactionStatistic": {
-                "@type": "InteractionCounter",
-                "interactionType": { "@type": "WatchAction" },
-                "userInteractionCount": 1245
-            }
-        }
-        </script>
-    </div>
-
-    <!-- Slide 1 -->
-    <div class="hero-slide" style="background-image: url('{{ asset('image/2.webp') }}')">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div style="display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;">
-                    <span style="width:40px;height:1px;background:linear-gradient(to right,#a22a72,#e31f21);display:block;"></span>
-                    <span style="font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.75);">Culinary Excellence</span>
-                </div>
-                <h2 class="text-4xl md:text-5xl lg:text-7xl font-bold mb-6" style="font-family: 'Playfair Display', serif;">
-                    The Best Culinary School <br>
-                    <span class="text-gradient-brand">In Nigeria</span>
-                </h2>
-                <p class="text-base md:text-lg lg:text-xl mb-8 text-gray-200 max-w-2xl mx-auto" style="font-family: 'Poppins', sans-serif;">
-                    Learn to cook like a pro with top-notch facilities and friendly experts who'll guide you to culinary excellence.
-                </p>
-                <div style="display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;">
-                    <a href="{{ route('academy') }}" aria-label="apply now">
-                        <button class="bg-gradient-brand text-white px-8 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-sm shadow-lg">
-                            Apply Now
-                        </button>
+                    <a href="{{ route('academy') }}" class="bg-gradient-brand text-white px-8 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-sm shadow-lg" style="display:inline-block;text-decoration:none;">
+                        Explore Our Courses
                     </a>
                     <a href="{{ route('about') }}" style="font-family:'Poppins',sans-serif;font-size:13px;color:rgba(255,255,255,.8);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:2px;letter-spacing:.05em;">
                         Learn About Us →
@@ -612,13 +550,11 @@
                     The No 1 Culinary School
                 </h2>
                 <p class="text-base md:text-lg lg:text-xl mb-8 text-gray-200 max-w-2xl mx-auto" style="font-family: 'Poppins', sans-serif;">
-                    Explore chef programs, culinary classes, and online courses from our campus or anywhere in Nigeria.
+                    Explore chef programs, cake making, pastry and online courses from our campus or anywhere in Nigeria.
                 </p>
                 <div style="display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;">
-                    <a href="{{ route('academy') }}" aria-label="apply now">
-                        <button class="bg-gradient-brand text-white px-8 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-sm shadow-lg">
-                            Apply Now
-                        </button>
+                    <a href="{{ route('academy') }}" class="bg-gradient-brand text-white px-8 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-sm shadow-lg" style="display:inline-block;text-decoration:none;">
+                        Explore Our Courses
                     </a>
                     <a href="{{ route('about') }}" style="font-family:'Poppins',sans-serif;font-size:13px;color:rgba(255,255,255,.8);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:2px;letter-spacing:.05em;">
                         Learn About Us →
@@ -645,10 +581,43 @@
                     Get mentored by top chefs and earn your culinary certificate through our expert-led in-person and online classes.
                 </p>
                 <div style="display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;">
-                    <a href="{{ route('academy') }}" aria-label="apply now">
-                        <button class="bg-gradient-brand text-white px-8 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-sm shadow-lg">
-                            Apply Now
-                        </button>
+                    <a href="{{ route('academy') }}" class="bg-gradient-brand text-white px-8 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-sm shadow-lg" style="display:inline-block;text-decoration:none;">
+                        Explore Our Courses
+                    </a>
+                    <a href="{{ route('about') }}" style="font-family:'Poppins',sans-serif;font-size:13px;color:rgba(255,255,255,.8);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:2px;letter-spacing:.05em;">
+                        Learn About Us →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video slide (last) -->
+    <div class="hero-video">
+        <video
+            id="erHeroVideo"
+            muted playsinline loop preload="none"
+            poster="{{ asset('image/Elroyalithos-thumbnail-optimized.webp') }}"
+        >
+            <source src="{{ asset('image/ElRoyalithos-catering-institute-classrooms-v2.webm') }}" type="video/webm">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div style="display:inline-flex;align-items:center;gap:12px;margin-bottom:20px;">
+                    <span style="width:40px;height:1px;background:linear-gradient(to right,#a22a72,#e31f21);display:block;"></span>
+                    <span style="font-family:'Inter',sans-serif;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.75);">Culinary Excellence</span>
+                </div>
+                <h2 class="text-4xl md:text-5xl lg:text-7xl font-bold mb-6" style="font-family: 'Playfair Display', serif;">
+                    The Best Culinary School <br>
+                    <span class="text-gradient-brand">In Nigeria</span>
+                </h2>
+                <p class="text-base md:text-lg lg:text-xl mb-8 text-gray-200 max-w-2xl mx-auto" style="font-family: 'Poppins', sans-serif;">
+                    Learn to cook like a pro with top-notch facilities and friendly experts who will guide you to culinary excellence.
+                </p>
+                <div style="display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;">
+                    <a href="{{ route('academy') }}" class="bg-gradient-brand text-white px-8 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-sm shadow-lg" style="display:inline-block;text-decoration:none;">
+                        Explore Our Courses
                     </a>
                     <a href="{{ route('about') }}" style="font-family:'Poppins',sans-serif;font-size:13px;color:rgba(255,255,255,.8);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:2px;letter-spacing:.05em;">
                         Learn About Us →
@@ -659,25 +628,115 @@
     </div>
 
     <!-- Navigation arrows -->
-    <button class="hero-nav prev" id="prevBtn" aria-label="Previous slide">
+    <button class="hero-nav prev" id="erHeroPrev" aria-label="Previous slide">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
             <path d="M7.82843 10.9999H20V12.9999H7.82843L13.1924 18.3638L11.7782 19.778L4 11.9999L11.7782 4.22168L13.1924 5.63589L7.82843 10.9999Z"/>
         </svg>
     </button>
-    <button class="hero-nav next" id="nextBtn" aria-label="Next slide">
+    <button class="hero-nav next" id="erHeroNext" aria-label="Next slide">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
             <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/>
         </svg>
     </button>
 
     <!-- Slide indicators -->
-    <div class="slide-indicators" id="indicators">
-        <div class="indicator video active" data-slide="0"></div>
+    <div class="slide-indicators">
+        <div class="indicator active" data-slide="0"></div>
         <div class="indicator" data-slide="1"></div>
         <div class="indicator" data-slide="2"></div>
-        <div class="indicator" data-slide="3"></div>
+        <div class="indicator video" data-slide="3"></div>
     </div>
+
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "VideoObject",
+            "name": "Welcome to EL Royalithos",
+            "description": "Discover the world of professional cooking and embark on your culinary journey with EL Royalithos.",
+            "thumbnailUrl": "https://elroyalithos.com/image/Elroyalithos-thumbnail-optimized.webp",
+            "uploadDate": "2025-07-08T12:00:00+00:00",
+            "contentUrl": "https://elroyalithos.com/image/ElRoyalithos-catering-institute-classrooms.webm",
+            "embedUrl": "https://elroyalithos.com",
+            "duration": "PT0M30S",
+            "regionsAllowed": "NG",
+            "interactionStatistic": {
+                "@type": "InteractionCounter",
+                "interactionType": { "@type": "WatchAction" },
+                "userInteractionCount": 1245
+            }
+        }
+        </script>
 </section>
+
+{{-- Hero slider: image slides first, video last. Runs here (not in the built JS bundle). --}}
+<script>
+(function () {
+    var hero = document.getElementById('erHeroSlider');
+    if (!hero) return;
+    var slides = Array.prototype.slice.call(hero.querySelectorAll('.hero-slide, .hero-video'));
+    var dots = Array.prototype.slice.call(hero.querySelectorAll('.indicator'));
+    var bar = document.getElementById('erHeroProgress');
+    var video = document.getElementById('erHeroVideo');
+    var current = 0, timer = null, busy = false;
+    var IMAGE_MS = 6000, VIDEO_MS = 28000;
+
+    function isVideo(i) { return slides[i].classList.contains('hero-video'); }
+    function duration(i) { return isVideo(i) ? VIDEO_MS : IMAGE_MS; }
+
+    function runBar(ms) {
+        if (!bar) return;
+        bar.style.transition = 'none';
+        bar.style.width = '0%';
+        void bar.offsetWidth;
+        bar.style.transition = 'width ' + ms + 'ms linear';
+        bar.style.width = '100%';
+    }
+
+    function schedule() {
+        clearTimeout(timer);
+        var ms = duration(current);
+        runBar(ms);
+        timer = setTimeout(function () { go(current + 1); }, ms);
+    }
+
+    function go(i) {
+        i = (i + slides.length) % slides.length;
+        if (busy || i === current) return;
+        busy = true;
+        slides[current].classList.remove('active');
+        if (dots[current]) dots[current].classList.remove('active');
+        if (video && isVideo(current)) video.pause();
+        current = i;
+        slides[current].classList.add('active');
+        if (dots[current]) dots[current].classList.add('active');
+        if (video && isVideo(current)) {
+            try { video.currentTime = 0; } catch (e) {}
+            var p = video.play();
+            if (p && p.catch) p.catch(function () {});
+        }
+        schedule();
+        setTimeout(function () { busy = false; }, 800);
+    }
+
+    var prev = document.getElementById('erHeroPrev');
+    var next = document.getElementById('erHeroNext');
+    if (prev) prev.addEventListener('click', function () { go(current - 1); });
+    if (next) next.addEventListener('click', function () { go(current + 1); });
+    dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); }); });
+
+    var sx = 0, sy = 0;
+    hero.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    hero.addEventListener('touchend', function (e) {
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    // Start loading the video in the background once the page has loaded, so it is ready when its turn comes.
+    window.addEventListener('load', function () { if (video) { video.preload = 'auto'; try { video.load(); } catch (e) {} } });
+
+    schedule();
+})();
+</script>
 
 {{-- Frosted glass stats bar anchored to bottom of hero --}}
 <div class="er-hero-stats-bar">
@@ -807,40 +866,6 @@
 
 
 {{-- ═══════════════════════════════════════════
-     ABOUT  — original markup, white wrapper
-═══════════════════════════════════════════ --}}
-<div class="er-about-wrap">
-<section id="home-about">
-    <h2 class="sr-only">About El Royalithos Catering Institute</h2>
-    <div class="abt-cont">
-        <div class="abt-content">
-            <div class="small text-gradient-brand">ABOUT US</div>
-            <h3 class="text-2xl md:text-3xl lg:text-4xl font-playfair font-medium text-gray-900 mb-4">
-                Where Passion Meets Culinary Excellence
-            </h3>
-            <p class="text-gray-600 leading-relaxed mb-6">
-                At EL Royalithos Catering Institute, we believe that culinary art and cake making transcend mere cooking and baking. They're intricate blends of technique, planning, preparation, presentation, and styling – art forms fueled by passion. Every <a href="{{ route('academy') }}" style="text-decoration:underline">course</a> is carefully crafted to refine your skills in culinary arts and cake making, spark creativity, and elevate your potential. With <a href="{{ route('about') }}" style="text-decoration:underline">seasoned instructors,</a> hands-on training, and a focus on real-world application, we equip you for a successful <a href="{{ route('lagos') }}" style="text-decoration:none">career</a>. Whether you're launching your journey or refining your expertise in cooking, baking, or cake decorating, this is where your culinary path begins, and excellence becomes instinctive.
-            </p>
-            <a href="{{ route('about') }}">
-                <button class="bg-gradient-brand text-white px-12 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-base shadow-lg">
-                    Learn More
-                </button>
-            </a>
-        </div>
-        <div class="abt-image">
-            <img
-                src="{{ asset('image/28-optimized.webp') }}"
-                width="362" height="344"
-                alt="Culinary Training at El Royalithos"
-                loading="lazy" decoding="async"
-            />
-        </div>
-    </div>
-</section>
-</div>
-
-
-{{-- ═══════════════════════════════════════════
      FEATURED COURSES  — cream bg, matching Why Choose Us
 ═══════════════════════════════════════════ --}}
 @if(isset($featuredCourses) && $featuredCourses->count() > 0)
@@ -903,6 +928,40 @@
 
 </section>
 @endif
+
+
+{{-- ═══════════════════════════════════════════
+     ABOUT  — original markup, white wrapper
+═══════════════════════════════════════════ --}}
+<div class="er-about-wrap">
+<section id="home-about">
+    <h2 class="sr-only">About El Royalithos Catering Institute</h2>
+    <div class="abt-cont">
+        <div class="abt-content">
+            <div class="small text-gradient-brand">ABOUT US</div>
+            <h3 class="text-2xl md:text-3xl lg:text-4xl font-playfair font-medium text-gray-900 mb-4">
+                Where Passion Meets Culinary Excellence
+            </h3>
+            <p class="text-gray-600 leading-relaxed mb-6">
+                At EL Royalithos Catering Institute, we believe that culinary art and cake making transcend mere cooking and baking. They're intricate blends of technique, planning, preparation, presentation, and styling – art forms fueled by passion. Every <a href="{{ route('academy') }}" style="text-decoration:underline">course</a> is carefully crafted to refine your skills in culinary arts and cake making, spark creativity, and elevate your potential. With <a href="{{ route('about') }}" style="text-decoration:underline">seasoned instructors,</a> hands-on training, and a focus on real-world application, we equip you for a successful <a href="{{ route('lagos') }}" style="text-decoration:none">career</a>. Whether you're launching your journey or refining your expertise in cooking, baking, or cake decorating, this is where your culinary path begins, and excellence becomes instinctive.
+            </p>
+            <a href="{{ route('about') }}">
+                <button class="bg-gradient-brand text-white px-12 py-4 rounded-lg hover:bg-gradient-brand-reverse transition-all duration-300 transform hover:scale-105 font-medium text-base shadow-lg">
+                    Learn More
+                </button>
+            </a>
+        </div>
+        <div class="abt-image">
+            <img
+                src="{{ asset('image/28-optimized.webp') }}"
+                width="362" height="344"
+                alt="Culinary Training at El Royalithos"
+                loading="lazy" decoding="async"
+            />
+        </div>
+    </div>
+</section>
+</div>
 
 
 {{-- ═══════════════════════════════════════════

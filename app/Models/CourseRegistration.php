@@ -236,7 +236,7 @@ class CourseRegistration extends Model
             'amount_paid' => $this->formatted_amount_to_pay,
             'balance' => $this->has_balance ? $this->formatted_balance_amount : 'None',
             'includes_hostel' => $this->include_hostel ? 'Yes' : 'No',
-            'training_start_date' => $this->training_start_date->format('M d, Y'),
+            'training_start_date' => $this->training_start_date?->format('M d, Y') ?? 'To be confirmed',
             'admitted_date' => $this->admitted_at ? $this->admitted_at->format('M d, Y') : 'Pending',
         ];
     }

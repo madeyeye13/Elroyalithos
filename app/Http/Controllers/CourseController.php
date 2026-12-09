@@ -28,9 +28,9 @@ class CourseController extends Controller
 
         // SEO for courses index page
         $seoData = [
-            'title' => 'Professional Culinary & Hospitality Courses | Catering Academy',
-            'description' => 'Discover our comprehensive range of professional culinary and hospitality courses. Expert training, certification, and job placement support in Nigeria\'s premier catering academy.',
-            'keywords' => 'culinary training Lagos, chef training, catering academy, professional cooking courses, hotel management training',
+            'title' => 'Professional Culinary Courses in Lagos | El Royalithos Academy',
+            'description' => 'Discover our professional culinary, cake making and pastry courses in Lagos. Expert chef training, certification and career support at Nigeria\'s premier catering academy.',
+            'keywords' => 'culinary training Lagos, chef training, catering academy, professional cooking courses, cake making course Lagos',
             'canonical' => route('academy'),
         ];
 

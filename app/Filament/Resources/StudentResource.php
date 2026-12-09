@@ -74,8 +74,7 @@ class StudentResource extends Resource
                         Forms\Components\Select::make('course_id')
                             ->relationship('course', 'title')
                             ->required(),
-                        Forms\Components\DatePicker::make('training_start_date')
-                            ->required(),
+                        Forms\Components\DatePicker::make('training_start_date'),
                         Forms\Components\Textarea::make('culinary_skills')
                             ->rows(3)
                             ->maxLength(1000),

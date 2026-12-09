@@ -603,7 +603,11 @@
                     <ul class="info-list">
                         <li>Your payment has been successfully processed</li>
                         <li>A confirmation email has been sent to your email address</li>
+                        @if($registration->training_start_date)
                         <li>Training starts on <strong>{{ $registration->training_start_date->format('F j, Y') }}</strong></li>
+                        @else
+                        <li>We will contact you with your training start date</li>
+                        @endif
                         <li>{{ $registration->course->has_certificate ? 'Certificate will be awarded upon completion' : 'Completion award will be given upon finishing' }}</li>
                         @if($registration->include_hostel)
                         <li>Hostel accommodation has been arranged for you</li>

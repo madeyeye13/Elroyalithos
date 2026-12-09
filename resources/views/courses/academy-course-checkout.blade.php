@@ -629,12 +629,6 @@
                     </select>
                 </div>
 
-                <div class="co-field">
-                    <label for="training_start_date" class="co-label required">Training Start Date</label>
-                    <input type="date" id="training_start_date" name="training_start_date" required class="co-input"
-                           min="{{ date('Y-m-d', strtotime('+1 day')) }}">
-                </div>
-
                 {{-- Payment Option --}}
                 <div class="co-pay-section">
                     <div class="co-pay-heading">Payment Option</div>

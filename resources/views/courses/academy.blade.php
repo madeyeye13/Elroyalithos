@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'El Royalithos | Academy')
+@section('title', 'Professional Culinary Courses in Lagos | El Royalithos Academy')
 
 @section('content')
 

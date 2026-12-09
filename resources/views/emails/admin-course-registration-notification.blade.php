@@ -193,7 +193,9 @@
             
             <div class="course-details">
                 <h3>📖 Course Details</h3>
+                @if($registration->training_start_date)
                 <p><strong>Training Start Date:</strong> {{ $registration->training_start_date->format('F j, Y') }}</p>
+                @endif
                 <p><strong>Duration:</strong> {{ $course->duration_weeks }} Weeks</p>
                 <p><strong>Payment Type:</strong> {{ $registration->payment_type_display }}</p>
                 <p><strong>Hostel Required:</strong> {{ $registration->include_hostel ? 'Yes' : 'No' }}</p>
@@ -223,7 +225,7 @@
                 <h4>📋 Next Steps:</h4>
                 <ul>
                     <li>Add student to the course roster</li>
-                    <li>Prepare course materials for {{ $registration->training_start_date->format('F j, Y') }}</li>
+                    <li>{{ $registration->training_start_date ? 'Prepare course materials for ' . $registration->training_start_date->format('F j, Y') : 'Contact the student to confirm their training start date' }}</li>
                     @if($registration->include_hostel)
                     <li>Arrange hostel accommodation</li>
                     @endif

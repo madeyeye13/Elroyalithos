@@ -41,7 +41,7 @@ class CourseRegistrationRequest extends FormRequest
             // Course Related
             'culinary_skills' => ['required', 'in:yes,no'],
             'referral_source' => ['nullable', 'in:instagram,facebook,tiktok,google,friend,others'],
-            'training_start_date' => ['required', 'date', 'after:today'],
+            'training_start_date' => ['nullable', 'date', 'after:today'],
             
             // Payment Information
             'payment_option' => ['required', 'in:full,upfront'],
