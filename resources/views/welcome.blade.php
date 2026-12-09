@@ -171,10 +171,24 @@
   }
   @media (max-width: 479px) { .er-hero-stats-bar { display: none; } }
 
+  /* Keep hero text and buttons clear of the stats bar at the bottom */
+  .er-hero-wrap .hero-content { box-sizing: border-box; padding-bottom: 80px; }
+  .er-hero-wrap .hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .er-hero-wrap .hero-section { height: max(70vh, 600px); }
+    .er-hero-wrap .hero-content { padding-bottom: 84px; }
+  }
+  @media (min-width: 480px) and (max-width: 767px) {
+    .er-hero-wrap .hero-section { height: max(70vh, 640px); }
+    .er-hero-wrap .hero-content { padding-bottom: 164px; }
+  }
+  @media (max-width: 479px) { .er-hero-wrap .hero-content { padding-bottom: 0; } }
+
   /* ──────────────────────────────────────────
      COURSES  — cream bg matching Why Choose Us
   ────────────────────────────────────────── */
   .er-courses-wrap { background: var(--cream); padding: 100px 48px; }
+  #courses-section { margin-top: 0; } /* old stylesheet adds a 20% top margin */
   .er-courses-top {
     max-width: 1200px; margin: 0 auto 56px;
     display: grid; grid-template-columns: 1fr auto; align-items: flex-end; gap: 40px;
